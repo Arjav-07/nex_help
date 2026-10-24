@@ -16,10 +16,15 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _fade;
-  late final Animation<Offset> _slide;
+    with TickerProviderStateMixin {
+  late final AnimationController _enterCtrl;
+  late final Animation<double> _enterFade;
+  late final Animation<Offset> _enterSlide;
+  late final Animation<double> _enterScale;
+
+  late final AnimationController _zoomInCtrl;
+  late final Animation<double> _zoomInScale;
+  late final Animation<double> _zoomInFade;
 
   @override
   void initState() {
@@ -28,31 +33,70 @@ class _SplashScreenState extends State<SplashScreen>
     // Force light status-bar icons on the blue bg
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
 
-    _ctrl = AnimationController(
+    _enterCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 800),
     );
 
-    _fade = CurvedAnimation(
-      parent: _ctrl,
-      curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
+    _enterFade = CurvedAnimation(
+      parent: _enterCtrl,
+      curve: Curves.easeOut,
     );
 
-    _slide = Tween<Offset>(
-      begin: const Offset(0, 0.15),
+    _enterSlide = Tween<Offset>(
+      begin: const Offset(0, 0.08),
       end: Offset.zero,
     ).animate(CurvedAnimation(
-      parent: _ctrl,
-      curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
+      parent: _enterCtrl,
+      curve: Curves.easeOutCubic,
     ));
 
-    _ctrl.forward();
-    _navigate();
+    _enterScale = Tween<double>(
+      begin: 0.9,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _enterCtrl,
+      curve: Curves.easeOutCubic,
+    ));
+
+    // Logo zooms IN (scales up towards user/screen and fades out)
+    _zoomInCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 550),
+    );
+
+    _zoomInScale = Tween<double>(
+      begin: 1.0,
+      end: 3.5,
+    ).animate(CurvedAnimation(
+      parent: _zoomInCtrl,
+      curve: Curves.easeInOutCubic,
+    ));
+
+    _zoomInFade = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(CurvedAnimation(
+      parent: _zoomInCtrl,
+      curve: const Interval(0.25, 1.0, curve: Curves.easeIn),
+    ));
+
+    _runAnimationSequence();
   }
 
-  Future<void> _navigate() async {
-    await Future.delayed(const Duration(milliseconds: 1800));
+  Future<void> _runAnimationSequence() async {
+    // 1. Play entrance animation
+    await _enterCtrl.forward();
+
+    // 2. Brief display pause
+    await Future.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
+
+    // 3. Play zoom-in animation (only logo zooms in)
+    await _zoomInCtrl.forward();
+    if (!mounted) return;
+
+    // 4. Navigate to onboarding (which slides in slowly from right side)
     final session = Supabase.instance.client.auth.currentSession;
     if (session != null) {
       context.go(Routes.home);
@@ -63,7 +107,8 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
-    _ctrl.dispose();
+    _enterCtrl.dispose();
+    _zoomInCtrl.dispose();
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
     super.dispose();
   }
@@ -82,7 +127,7 @@ class _SplashScreenState extends State<SplashScreen>
         ),
         child: Stack(
           children: [
-            // ── Dot-grid texture (bottom decorative strip) ────────────────
+            // ── Dot-grid texture (bottom decorative strip, completely static) ───
             Positioned(
               left: 0,
               right: 0,
@@ -93,11 +138,20 @@ class _SplashScreenState extends State<SplashScreen>
 
             // ── Centred logo ──────────────────────────────────────────────
             Center(
-              child: SlideTransition(
-                position: _slide,
-                child: FadeTransition(
-                  opacity: _fade,
-                  child: const _NexHelpLogo(),
+              child: FadeTransition(
+                opacity: _zoomInFade,
+                child: ScaleTransition(
+                  scale: _zoomInScale,
+                  child: SlideTransition(
+                    position: _enterSlide,
+                    child: FadeTransition(
+                      opacity: _enterFade,
+                      child: ScaleTransition(
+                        scale: _enterScale,
+                        child: const _NexHelpLogo(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -108,45 +162,17 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-// ── NexHelp wordmark ──────────────────────────────────────────────────────────
+// ── NexHelp logo asset image ─────────────────────────────────────────────────
 
 class _NexHelpLogo extends StatelessWidget {
   const _NexHelpLogo();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Location-pin icon above the wordmark
-        const Icon(
-          Icons.location_on,
-          color: Colors.white,
-          size: 28,
-        ),
-        const SizedBox(height: 16),
-        // "NexHelp" — bold white wordmark
-        const Text(
-          'NexHelp',
-          style: TextStyle(
-            fontFamily: 'SFPro',
-            fontSize: 40,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
-            letterSpacing: 0.5,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Everything You Need. One Place.',
-          style: TextStyle(
-            fontFamily: 'SFPro',
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
-            color: Colors.white.withValues(alpha: 0.75),
-          ),
-        ),
-      ],
+    return Image.asset(
+      'assets/images/nexhelp1.png',
+      width: 220,
+      fit: BoxFit.contain,
     );
   }
 }

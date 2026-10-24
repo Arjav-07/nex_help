@@ -42,6 +42,14 @@ flutter:
   assets:
     - assets/fonts/
     - assets/images/
+    - assets/images/nexhelp1.png
+    - assets/icons/
+    - assets/icons/apple-logo.png
+    - assets/icons/google.png
+    - assets/icons/mail.png
+    - assets/icons/mobile.png
+    - assets/icons/signin.png
+    - assets/icons/signup.png
 
   fonts:
     # SF Pro — place TTF files under apps/consumer_app/assets/fonts/

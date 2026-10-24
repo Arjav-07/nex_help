@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nexhelp_ui/nexhelp_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../app/router/routes.dart';
 
@@ -84,7 +83,8 @@ class SignInScreen extends ConsumerStatefulWidget {
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  final _inputCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -95,16 +95,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   void dispose() {
-    _inputCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _verify() async {
     if (!_formKey.currentState!.validate()) return;
-    final value = _inputCtrl.text.trim();
+    final isPhone = ref.read(_signInProvider).usePhone;
+    final value = (isPhone ? _phoneCtrl.text : _emailCtrl.text).trim();
     final ok = await ref.read(_signInProvider.notifier).sendOtp(value);
     if (ok && mounted) {
-      final isPhone = ref.read(_signInProvider).usePhone;
       context.push(
         '${Routes.otp}?dest=${Uri.encodeComponent(value)}&isPhone=$isPhone',
       );
@@ -117,7 +118,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final usePhone = state.usePhone;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -128,66 +129,62 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               children: [
                 const SizedBox(height: 16),
 
-                // ── SECTION 1: Top bar ─────────────────────────────────────
+                // ── Top Bar: Logo on left, "Sign up" pill on right ─────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // NexHelp logo wordmark
-                    Row(
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Icon(
-                            Icons.location_on,
-                            color: Colors.white,
-                            size: 16,
-                          ),
+                    // Brand Logo
+                    Image.asset(
+                      'assets/images/nexhelp1.png',
+                      height: 24,
+                      fit: BoxFit.contain,
+                      color: const Color(0xFF111827),
+                      errorBuilder: (context, error, stackTrace) => const Text(
+                        'NexHelp',
+                        style: TextStyle(
+                          fontFamily: 'SFPro',
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF111827),
                         ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'NexHelp',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
 
-                    // "Sign up ↑" pill
+                    // "Sign up" Blue Pill Button
                     GestureDetector(
                       onTap: () {
-                        // TODO: Sign up flow
+                        context.push(Routes.signUp);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+                            horizontal: 14, vertical: 7),
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: const Color(0xFF1E60FF),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
+                            const Text(
                               'Sign up',
-                              style: AppTextStyles.buttonMedium.copyWith(
+                              style: TextStyle(
+                                fontFamily: 'SFPro',
                                 color: Colors.white,
                                 fontSize: 13,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.arrow_upward,
+                            const SizedBox(width: 5),
+                            Image.asset(
+                              'assets/icons/signup.png',
+                              width: 14,
+                              height: 14,
                               color: Colors.white,
-                              size: 13,
+                              errorBuilder: (context, error, stackTrace) => const Icon(
+                                Icons.person_add,
+                                color: Colors.white,
+                                size: 14,
+                              ),
                             ),
                           ],
                         ),
@@ -196,101 +193,164 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ],
                 ),
 
-                const SizedBox(height: 32),
+                const SizedBox(height: 36),
 
-                // ── SECTION 2: Heading ─────────────────────────────────────
+                // ── Heading: "Sign in" + signin.png icon ────────────────────
                 Row(
                   children: [
                     const Text(
                       'Sign in',
                       style: TextStyle(
                         fontFamily: 'SFPro',
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
+                        letterSpacing: -0.4,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(
-                      Icons.person,
-                      size: 22,
-                      color: AppColors.textPrimary,
+                    Image.asset(
+                      'assets/icons/signin.png',
+                      width: 20,
+                      height: 20,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => const Icon(
+                        Icons.person,
+                        size: 20,
+                        color: Color(0xFF111827),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  'Find the right services, connect with providers,\nand get things done effortlessly.',
-                  style: AppTextStyles.bodyMedium,
+                const Text(
+                  'Find the right services, connect with providers, and get things done effortlessly.',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF6B7280),
+                    height: 1.4,
+                  ),
                 ),
 
                 const SizedBox(height: 28),
 
-                // ── SECTION 3: Toggle pills ────────────────────────────────
-                _TogglePills(
+                // ── Smooth Sliding Segmented Toggle Pills (Email / Mobile) ──
+                _SlidingSegmentedPills(
                   usePhone: usePhone,
-                  onEmail: () =>
-                      ref.read(_signInProvider.notifier).setMode(false),
-                  onPhone: () =>
-                      ref.read(_signInProvider.notifier).setMode(true),
+                  onEmail: () {
+                    ref.read(_signInProvider.notifier).setMode(false);
+                  },
+                  onPhone: () {
+                    ref.read(_signInProvider.notifier).setMode(true);
+                  },
                 ),
 
                 const SizedBox(height: 20),
 
-                // ── SECTION 4: Input field ─────────────────────────────────
-                TextFormField(
-                  controller: _inputCtrl,
-                  keyboardType: usePhone
-                      ? TextInputType.phone
-                      : TextInputType.emailAddress,
-                  style: AppTextStyles.bodyLarge,
-                  decoration: InputDecoration(
-                    prefixIcon: Padding(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 14),
-                      child: usePhone
-                          ? const _PhoneIcon()
-                          : const _GmailIcon(),
-                    ),
-                    prefixIconConstraints:
-                        const BoxConstraints(minWidth: 0, minHeight: 0),
-                    hintText: usePhone
-                        ? 'Enter your mobile number'
-                        : 'Enter your email',
-                  ),
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return usePhone
-                          ? 'Enter your mobile number'
-                          : 'Enter your email';
+                // ── Smooth Sliding Input Field ──────────────────────────────
+                GestureDetector(
+                  onHorizontalDragEnd: (details) {
+                    if (details.primaryVelocity != null) {
+                      if (details.primaryVelocity! < -100 && !usePhone) {
+                        // Swiped left -> switch to mobile
+                        ref.read(_signInProvider.notifier).setMode(true);
+                      } else if (details.primaryVelocity! > 100 && usePhone) {
+                        // Swiped right -> switch to email
+                        ref.read(_signInProvider.notifier).setMode(false);
+                      }
                     }
-                    if (!usePhone && !v.contains('@')) {
-                      return 'Enter a valid email';
-                    }
-                    return null;
                   },
-                  onFieldSubmitted: (_) => _verify(),
+                  child: Container(
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: state.hasError
+                            ? const Color(0xFFEF4444)
+                            : const Color(0xFFE5E7EB),
+                        width: 1.5,
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(26),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 320),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, animation) {
+                          final isPhoneField = child.key == const ValueKey('phone');
+                          final beginOffset = isPhoneField
+                              ? const Offset(0.3, 0.0)
+                              : const Offset(-0.3, 0.0);
+                          final endOffset = isPhoneField
+                              ? const Offset(-0.3, 0.0)
+                              : const Offset(0.3, 0.0);
+
+                          final inAnim = Tween<Offset>(
+                            begin: beginOffset,
+                            end: Offset.zero,
+                          ).animate(animation);
+
+                          final outAnim = Tween<Offset>(
+                            begin: endOffset,
+                            end: Offset.zero,
+                          ).animate(animation);
+
+                          return SlideTransition(
+                            position: animation.status == AnimationStatus.forward
+                                ? inAnim
+                                : outAnim,
+                            child: FadeTransition(
+                              opacity: animation,
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: usePhone
+                            ? _buildPhoneRow()
+                            : _buildEmailRow(),
+                      ),
+                    ),
+                  ),
                 ),
 
-                // ── SECTION 5: Error text ──────────────────────────────────
+                // Error text
                 if (state.hasError) ...[
                   const SizedBox(height: 8),
-                  Text(
-                    state.error!,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.error,
+                  Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(
+                      state.error!,
+                      style: const TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 12,
+                        color: Color(0xFFEF4444),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
 
                 const SizedBox(height: 20),
 
-                // ── SECTION 6: Verify button ───────────────────────────────
+                // ── Verify Primary Button ───────────────────────────────────
                 SizedBox(
                   width: double.infinity,
-                  height: 54,
+                  height: 52,
                   child: ElevatedButton(
                     onPressed: state.isLoading ? null : _verify,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1E60FF),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(26),
+                      ),
+                    ),
                     child: state.isLoading
                         ? const SizedBox.square(
                             dimension: 22,
@@ -300,52 +360,67 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                   AlwaysStoppedAnimation(Colors.white),
                             ),
                           )
-                        : const Text('Verify'),
+                        : const Text(
+                            'Verify',
+                            style: TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 28),
 
-                // ── SECTION 7: "or" divider ────────────────────────────────
+                // ── "or" Divider ───────────────────────────────────────────
                 Row(
-                  children: [
-                    const Expanded(child: Divider()),
+                  children: const [
+                    Expanded(
+                      child: Divider(
+                        color: Color(0xFFE5E7EB),
+                        thickness: 1,
+                      ),
+                    ),
                     Padding(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
                         'or',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.textTertiary,
+                        style: TextStyle(
+                          fontFamily: 'SFPro',
+                          fontSize: 13,
+                          color: Color(0xFF9CA3AF),
                         ),
                       ),
                     ),
-                    const Expanded(child: Divider()),
+                    Expanded(
+                      child: Divider(
+                        color: Color(0xFFE5E7EB),
+                        thickness: 1,
+                      ),
+                    ),
                   ],
                 ),
 
                 const SizedBox(height: 24),
 
-                // ── SECTION 8: Social buttons ──────────────────────────────
-                _SocialButton(
-                  icon: const _GoogleIcon(),
+                // ── Social Connect Buttons (Pill shape, black) ─────────────
+                _SocialConnectButton(
+                  iconPath: 'assets/icons/google.png',
                   label: 'Connect with Google',
                   onTap: () {
-                    // TODO: implement Google OAuth (Phase C1)
+                    // Google OAuth action
                   },
                 ),
 
                 const SizedBox(height: 12),
 
-                _SocialButton(
-                  icon: const Icon(
-                    Icons.apple,
-                    color: Colors.white,
-                    size: 20,
-                  ),
+                _SocialConnectButton(
+                  iconPath: 'assets/icons/apple-logo.png',
                   label: 'Connect with Apple',
                   onTap: () {
-                    // TODO: implement Apple Sign-In (Phase C1)
+                    // Apple Sign-In action
                   },
                 ),
 
@@ -357,12 +432,141 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       ),
     );
   }
+
+  Widget _buildEmailRow() {
+    return Row(
+      key: const ValueKey('email'),
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: const BoxDecoration(
+            color: Color(0xFFF3F4F6),
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Image.asset(
+              'assets/icons/mail.png',
+              width: 22,
+              height: 22,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.mail,
+                size: 18,
+                color: Color(0xFFEA4335),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TextFormField(
+            controller: _emailCtrl,
+            keyboardType: TextInputType.emailAddress,
+            style: const TextStyle(
+              fontFamily: 'SFPro',
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF111827),
+            ),
+            decoration: const InputDecoration(
+              border: InputBorder.none,
+              hintText: 'Enter your email',
+              hintStyle: TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF9CA3AF),
+              ),
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            validator: (v) {
+              final isPhone = ref.read(_signInProvider).usePhone;
+              if (isPhone) return null;
+              if (v == null || v.trim().isEmpty) {
+                return 'Enter your email';
+              }
+              if (!v.contains('@')) {
+                return 'Enter a valid email';
+              }
+              return null;
+            },
+            onFieldSubmitted: (_) => _verify(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPhoneRow() {
+    return Row(
+      key: const ValueKey('phone'),
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: const BoxDecoration(
+            color: Color(0xFFDCE7FE),
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Image.asset(
+              'assets/icons/mobile.png',
+              width: 20,
+              height: 20,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.phone,
+                size: 18,
+                color: Color(0xFF1E60FF),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TextFormField(
+            controller: _phoneCtrl,
+            keyboardType: TextInputType.phone,
+            style: const TextStyle(
+              fontFamily: 'SFPro',
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF111827),
+            ),
+            decoration: const InputDecoration(
+              border: InputBorder.none,
+              hintText: 'Enter your mobile number',
+              hintStyle: TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF9CA3AF),
+              ),
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            validator: (v) {
+              final isPhone = ref.read(_signInProvider).usePhone;
+              if (!isPhone) return null;
+              if (v == null || v.trim().isEmpty) {
+                return 'Enter your mobile number';
+              }
+              return null;
+            },
+            onFieldSubmitted: (_) => _verify(),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-// ── Sub-widgets ───────────────────────────────────────────────────────────────
+// ── Smooth Sliding Segmented Toggle Pills ─────────────────────────────────────
 
-class _TogglePills extends StatelessWidget {
-  const _TogglePills({
+class _SlidingSegmentedPills extends StatelessWidget {
+  const _SlidingSegmentedPills({
     required this.usePhone,
     required this.onEmail,
     required this.onPhone,
@@ -374,79 +578,110 @@ class _TogglePills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        children: [
-          _Pill(label: 'Email', selected: !usePhone, onTap: onEmail),
-          _Pill(label: 'Mobile', selected: usePhone, onTap: onPhone),
-        ],
-      ),
-    );
-  }
-}
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tabWidth = (constraints.maxWidth - 8) / 2;
 
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          margin: const EdgeInsets.all(4),
+        return Container(
+          height: 50,
           decoration: BoxDecoration(
-            color: selected ? AppColors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+            color: const Color(0xFFD6E4FF).withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(25),
+          ),
+          padding: const EdgeInsets.all(4),
+          child: Stack(
+            children: [
+              // ── Animated Sliding White Indicator Pill ────────────────────
+              AnimatedAlign(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeInOutCubic,
+                alignment: usePhone
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
+                child: Container(
+                  width: tabWidth,
+                  height: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(21),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // ── Interactive Tap Labels ────────────────────────────────────
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onEmail,
+                      child: Center(
+                        child: AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 200),
+                          style: TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 14,
+                            fontWeight: !usePhone
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: !usePhone
+                                ? const Color(0xFF111827)
+                                : const Color(0xFF4B5563),
+                          ),
+                          child: const Text('Email'),
+                        ),
+                      ),
                     ),
-                  ]
-                : null,
+                  ),
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onPhone,
+                      child: Center(
+                        child: AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 200),
+                          style: TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 14,
+                            fontWeight: usePhone
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: usePhone
+                                ? const Color(0xFF111827)
+                                : const Color(0xFF4B5563),
+                          ),
+                          child: const Text('Mobile'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: AppTextStyles.titleMedium.copyWith(
-              color: selected
-                  ? AppColors.textPrimary
-                  : AppColors.textSecondary,
-              fontWeight:
-                  selected ? FontWeight.w600 : FontWeight.w400,
-            ),
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
-class _SocialButton extends StatelessWidget {
-  const _SocialButton({
-    required this.icon,
+// ── Social Connect Button (Full Black Pill) ───────────────────────────────────
+
+class _SocialConnectButton extends StatelessWidget {
+  const _SocialConnectButton({
+    required this.iconPath,
     required this.label,
     required this.onTap,
   });
 
-  final Widget icon;
+  final String iconPath;
   final String label;
   final VoidCallback onTap;
 
@@ -458,97 +693,59 @@ class _SocialButton extends StatelessWidget {
         width: double.infinity,
         height: 54,
         decoration: BoxDecoration(
-          color: AppColors.socialButton,
-          borderRadius: BorderRadius.circular(14),
+          color: const Color(0xFF0F0F12),
+          borderRadius: BorderRadius.circular(27),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.12),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         child: Row(
           children: [
-            icon,
+            // White circular badge for icon
+            Container(
+              width: 36,
+              height: 36,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Image.asset(
+                  iconPath,
+                  width: 20,
+                  height: 20,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.login,
+                    size: 18,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(width: 14),
             Text(
               label,
-              style: AppTextStyles.buttonMedium.copyWith(
-                color: AppColors.socialButtonText,
+              style: const TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+                letterSpacing: -0.2,
               ),
             ),
             const Spacer(),
             const Icon(
               Icons.chevron_right,
-              color: Colors.white54,
+              color: Colors.white60,
               size: 20,
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Icon widgets ───────────────────────────────────────────────────────────────
-
-class _GmailIcon extends StatelessWidget {
-  const _GmailIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: const Center(
-        child: Text(
-          'M',
-          style: TextStyle(
-            fontFamily: 'SFPro',
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFFEA4335), // Gmail red
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PhoneIcon extends StatelessWidget {
-  const _PhoneIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Icon(
-      Icons.phone_outlined,
-      size: 20,
-      color: AppColors.textSecondary,
-    );
-  }
-}
-
-class _GoogleIcon extends StatelessWidget {
-  const _GoogleIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: const Center(
-        child: Text(
-          'G',
-          style: TextStyle(
-            fontFamily: 'SFPro',
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF4285F4),
-          ),
         ),
       ),
     );

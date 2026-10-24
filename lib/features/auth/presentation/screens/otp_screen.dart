@@ -2,11 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nexhelp_ui/nexhelp_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../app/router/routes.dart';
 
-/// OTP verification screen — 6-box digit entry.
+/// OTP verification screen — matches Figma OTP - Email and OTP - Mobile designs.
 class OtpScreen extends StatefulWidget {
   const OtpScreen({
     super.key,
@@ -33,6 +32,7 @@ class _OtpScreenState extends State<OtpScreen> {
   @override
   void initState() {
     super.initState();
+    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
     _startTimer();
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _focusNodes[0].requestFocus());
@@ -117,69 +117,182 @@ class _OtpScreenState extends State<OtpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Verify'),
-        leading: const BackButton(),
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 32),
+              const SizedBox(height: 16),
 
-              // ── Title row ────────────────────────────────────────────────
+              // ── Top Bar: Logo/Back on left, "Sign up" pill on right ──────
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.pop(),
+                        child: const Padding(
+                          padding: EdgeInsets.only(right: 8),
+                          child: Icon(
+                            Icons.arrow_back_ios_new,
+                            size: 18,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                      ),
+                      Image.asset(
+                        'assets/images/nexhelp1.png',
+                        height: 24,
+                        fit: BoxFit.contain,
+                        color: const Color(0xFF111827),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Text(
+                          'NexHelp',
+                          style: TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // "Sign up" Blue Pill Button (matching Figma)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E60FF),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Sign up',
+                          style: TextStyle(
+                            fontFamily: 'SFPro',
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Image.asset(
+                          'assets/icons/signup.png',
+                          width: 14,
+                          height: 14,
+                          color: Colors.white,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(
+                            Icons.person_add,
+                            color: Colors.white,
+                            size: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 36),
+
+              // ── Title Row: "Email" + mail.png or "Mobile" + mobile.png ────
               Row(
                 children: [
                   Text(
                     widget.isPhone ? 'Mobile' : 'Email',
                     style: const TextStyle(
                       fontFamily: 'SFPro',
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF111827),
+                      letterSpacing: -0.4,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Icon(
-                    widget.isPhone
-                        ? Icons.phone_iphone
-                        : Icons.email_outlined,
-                    size: 22,
-                    color: AppColors.textPrimary,
-                  ),
+                  if (widget.isPhone)
+                    Container(
+                      width: 24,
+                      height: 24,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF1E60FF),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Image.asset(
+                          'assets/icons/mobile.png',
+                          width: 14,
+                          height: 14,
+                          color: Colors.white,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(
+                            Icons.phone,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Image.asset(
+                      'assets/icons/mail.png',
+                      width: 24,
+                      height: 24,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(
+                        Icons.mail,
+                        size: 22,
+                        color: Color(0xFFEA4335),
+                      ),
+                    ),
                 ],
               ),
 
               const SizedBox(height: 8),
 
               // ── Subtitle ─────────────────────────────────────────────────
-              Text(
-                'We sent a 6-digit OTP to your '
-                '${widget.isPhone ? 'mobile' : 'email'}:',
-                style: AppTextStyles.bodyMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                widget.destination,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
+              RichText(
+                text: TextSpan(
+                  style: const TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 14,
+                    color: Color(0xFF6B7280),
+                    height: 1.4,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: widget.isPhone
+                          ? 'Please enter the 6-digit OTP sent to your mobile number '
+                          : 'Please enter the 6-digit OTP sent to your email\n',
+                    ),
+                    TextSpan(
+                      text: widget.destination,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF111827),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 36),
 
-              // ── 6-box OTP row ─────────────────────────────────────────────
+              // ── 6 Oval OTP Input Boxes ───────────────────────────────────
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(
                   6,
-                  (i) => _OtpBox(
+                  (i) => _OvalOtpBox(
                     controller: _controllers[i],
                     focusNode: _focusNodes[i],
                     hasError: _error != null,
@@ -188,62 +301,102 @@ class _OtpScreenState extends State<OtpScreen> {
                 ),
               ),
 
-              // ── Error text ────────────────────────────────────────────────
+              // Error text
               if (_error != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  _error!,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.error,
+                Center(
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 13,
+                      color: Color(0xFFEF4444),
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
 
-              // ── Submit button ─────────────────────────────────────────────
+              // ── Resend Text (Didn't receive an email? Resend) ─────────────
+              Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      widget.isPhone
+                          ? "Didn't receive an SMS? "
+                          : "Didn't receive an email? ",
+                      style: const TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 13,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: _countdown == 0
+                          ? () {
+                              _startTimer();
+                              // Re-trigger OTP
+                            }
+                          : null,
+                      child: Text(
+                        _countdown > 0 ? 'Resend (${_countdown}s)' : 'Resend',
+                        style: TextStyle(
+                          fontFamily: 'SFPro',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: _countdown > 0
+                              ? const Color(0xFF9CA3AF)
+                              : const Color(0xFF111827),
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 28),
+
+              // ── Submit Button ─────────────────────────────────────────────
               SizedBox(
                 width: double.infinity,
-                height: 54,
+                height: 52,
                 child: ElevatedButton(
-                  onPressed:
-                      _otp.length == 6 && !_isLoading ? _verify : null,
+                  onPressed: _otp.length == 6 && !_isLoading ? _verify : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1E60FF),
+                    disabledBackgroundColor:
+                        const Color(0xFF1E60FF).withValues(alpha: 0.5),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26),
+                    ),
+                  ),
                   child: _isLoading
                       ? const SizedBox.square(
                           dimension: 22,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            valueColor:
-                                AlwaysStoppedAnimation(Colors.white),
+                            valueColor: AlwaysStoppedAnimation(Colors.white),
                           ),
                         )
-                      : const Text('Submit'),
+                      : const Text(
+                          'Submit',
+                          style: TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
                 ),
               ),
 
-              const SizedBox(height: 24),
-
-              // ── Resend ────────────────────────────────────────────────────
-              Center(
-                child: _countdown > 0
-                    ? Text(
-                        'Resend code in ${_countdown}s',
-                        style: AppTextStyles.bodySmall,
-                      )
-                    : TextButton(
-                        onPressed: () {
-                          _startTimer();
-                          // Re-trigger OTP via Supabase
-                        },
-                        child: Text(
-                          'Resend Code',
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-              ),
+              const SizedBox(height: 40),
             ],
           ),
         ),
@@ -252,10 +405,10 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 }
 
-// ── OTP box widget ─────────────────────────────────────────────────────────────
+// ── Oval OTP Input Box ────────────────────────────────────────────────────────
 
-class _OtpBox extends StatelessWidget {
-  const _OtpBox({
+class _OvalOtpBox extends StatelessWidget {
+  const _OvalOtpBox({
     required this.controller,
     required this.focusNode,
     required this.hasError,
@@ -269,48 +422,55 @@ class _OtpBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 46,
-      height: 56,
-      child: TextFormField(
-        controller: controller,
-        focusNode: focusNode,
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        maxLength: 1,
-        style: const TextStyle(
-          fontFamily: 'SFPro',
-          fontSize: 22,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+    final isFocused = focusNode.hasFocus;
+    final isFilled = controller.text.isNotEmpty;
+
+    return Container(
+      width: 48,
+      height: 52,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(
+          color: hasError
+              ? const Color(0xFFEF4444)
+              : (isFocused || isFilled)
+                  ? const Color(0xFF1E60FF)
+                  : const Color(0xFFD6E4FF),
+          width: (isFocused || hasError) ? 2.0 : 1.5,
         ),
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(
-          counterText: '',
-          filled: true,
-          fillColor: hasError
-              ? AppColors.error.withValues(alpha: 0.07)
-              : AppColors.surfaceVariant,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
+        boxShadow: isFocused
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF1E60FF).withValues(alpha: 0.15),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
+      ),
+      child: Center(
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          keyboardType: TextInputType.number,
+          textAlign: TextAlign.center,
+          maxLength: 1,
+          style: const TextStyle(
+            fontFamily: 'SFPro',
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF111827),
           ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: hasError ? AppColors.error : AppColors.primary,
-              width: 2,
-            ),
+          decoration: const InputDecoration(
+            counterText: '',
+            border: InputBorder.none,
+            isDense: true,
+            contentPadding: EdgeInsets.zero,
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: hasError ? AppColors.error : Colors.transparent,
-              width: hasError ? 1 : 0,
-            ),
-          ),
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          onChanged: onChanged,
         ),
-        onChanged: onChanged,
       ),
     );
   }

@@ -8,6 +8,7 @@ import '../shell/consumer_shell.dart';
 import '../../features/splash/splash_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
+import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/explore/presentation/screens/explore_screen.dart';
@@ -27,10 +28,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isAuthRoute = path == Routes.splash ||
           path == Routes.onboarding ||
           path == Routes.signIn ||
+          path == Routes.signUp ||
           path == Routes.otp;
 
       if (!isSignedIn && !isAuthRoute) return Routes.signIn;
-      if (isSignedIn && path == Routes.signIn) return Routes.home;
+      if (isSignedIn && (path == Routes.signIn || path == Routes.signUp)) return Routes.home;
 
       return null;
     },
@@ -46,13 +48,41 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.onboarding,
-        builder: (context, state) => const OnboardingScreen(),
+        pageBuilder: (context, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const OnboardingScreen(),
+          transitionDuration: const Duration(milliseconds: 700),
+          reverseTransitionDuration: const Duration(milliseconds: 500),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curvedAnimation = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+              reverseCurve: Curves.easeInCubic,
+            );
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(1.0, 0.0),
+                end: Offset.zero,
+              ).animate(curvedAnimation),
+              child: child,
+            );
+          },
+        ),
       ),
       GoRoute(
         path: Routes.signIn,
         pageBuilder: (_, state) => CustomTransitionPage(
           key: state.pageKey,
           child: const SignInScreen(),
+          transitionsBuilder: (context, anim, secAnim, child) =>
+              FadeTransition(opacity: anim, child: child),
+        ),
+      ),
+      GoRoute(
+        path: Routes.signUp,
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const SignUpScreen(),
           transitionsBuilder: (context, anim, secAnim, child) =>
               FadeTransition(opacity: anim, child: child),
         ),

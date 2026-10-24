@@ -1,45 +1,17 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nexhelp_ui/nexhelp_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/router/routes.dart';
 
-// ── Page data ─────────────────────────────────────────────────────────────────
-
-class _Page {
-  const _Page({
-    required this.headline,
-    required this.subHeadline,
-    required this.subtitle,
-  });
-  final String headline;
-  final String subHeadline;
-  final String subtitle;
-}
-
-const _pages = [
-  _Page(
-    headline: 'Everything You Need.',
-    subHeadline: 'One Place!',
-    subtitle: 'Explore, connect, and get the help you need.',
-  ),
-  _Page(
-    headline: 'Trusted Professionals,',
-    subHeadline: 'Near You.',
-    subtitle:
-        'Browse verified partners — electricians, plumbers, cleaners, and more.',
-  ),
-  _Page(
-    headline: 'Track Every Step,',
-    subHeadline: 'In Real Time.',
-    subtitle:
-        'Follow your booking, chat with your partner, and confirm completion securely.',
-  ),
-];
-
-// ── Screen ─────────────────────────────────────────────────────────────────────
-
+/// Onboarding screen precisely matching the Figma design:
+/// - Clean white background
+/// - Interactive stacked cards (Purple Razorpay + White PayPal tucked into obsidian pocket)
+/// - Smooth spring animation revealing the cards (Splash 1.1 -> Splash 1.2)
+/// - Centered headline: "Everything You Need." / "One Place!"
+/// - Centered subtitle: "Explore, connect, and get the help you need."
+/// - Bottom capsule track with "Get Started" blue button and chevrons
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -47,112 +19,161 @@ class OnboardingScreen extends StatefulWidget {
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
-  final _pageController = PageController();
-  int _current = 0;
+class _OnboardingScreenState extends State<OnboardingScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _cardAnimCtrl;
+  late final Animation<double> _cardRevealAnim;
+
+  double _dragOffset = 0.0;
+  bool _isNavigating = false;
 
   @override
   void initState() {
     super.initState();
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
+
+    _cardAnimCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+
+    _cardRevealAnim = CurvedAnimation(
+      parent: _cardAnimCtrl,
+      curve: Curves.easeOutBack,
+    );
+
+    // Auto-animate cards from tucked (Splash 1.1) to revealed (Splash 1.2)
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        _cardAnimCtrl.forward();
+      }
+    });
   }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _cardAnimCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _getStarted() async {
+  Future<void> _onGetStarted() async {
+    if (_isNavigating) return;
+    _isNavigating = true;
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('onboarding_seen', true);
-    if (mounted) context.go(Routes.signIn);
-  }
 
-  void _next() {
-    if (_current < _pages.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeInOut,
-      );
-    } else {
-      _getStarted();
+    if (mounted) {
+      context.go(Routes.signIn);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final isLast = _current == _pages.length - 1;
+    final isShortScreen = size.height < 700;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
-            // ── Skip ────────────────────────────────────────────────────────
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8, right: 16),
-                child: TextButton(
-                  onPressed: _getStarted,
-                  child: Text(
-                    'Skip',
-                    style: AppTextStyles.titleMedium.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            // Top flexible spacer
+            SizedBox(height: isShortScreen ? 12 : 28),
 
-            // ── Page carousel ───────────────────────────────────────────────
+            // ── Wallet / Cards Graphic ──────────────────────────────────────
             Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                onPageChanged: (i) => setState(() => _current = i),
-                itemCount: _pages.length,
-                itemBuilder: (_, i) => _OnboardingPage(
-                  page: _pages[i],
-                  pageIndex: i,
-                  screenWidth: size.width,
+              flex: 11,
+              child: Center(
+                child: GestureDetector(
+                  onTap: () {
+                    // Tap to toggle card tuck/reveal
+                    if (_cardAnimCtrl.isCompleted) {
+                      _cardAnimCtrl.reverse();
+                    } else {
+                      _cardAnimCtrl.forward();
+                    }
+                  },
+                  child: AnimatedBuilder(
+                    animation: _cardRevealAnim,
+                    builder: (context, _) {
+                      return _WalletIllustration(
+                        revealProgress: _cardRevealAnim.value,
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
 
-            // ── Bottom bar: dots + CTA ──────────────────────────────────────
+            // ── Headline & Subtitle ─────────────────────────────────────────
+            Expanded(
+              flex: 5,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Everything You Need.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
+                        height: 1.15,
+                        letterSpacing: -0.6,
+                      ),
+                    ),
+                    const Text(
+                      'One Place!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
+                        height: 1.15,
+                        letterSpacing: -0.6,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Explore, connect, and get the help you need.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: Color(0xFF6B7280),
+                        height: 1.4,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ── Bottom Action Pill Track [ Get Started > > > > ] ────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-              child: Row(
-                children: [
-                  // Dot indicators
-                  Row(
-                    children: List.generate(_pages.length, (i) {
-                      final active = i == _current;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        margin: const EdgeInsets.only(right: 6),
-                        width: active ? 20 : 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: active
-                              ? AppColors.primary
-                              : AppColors.divider,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      );
-                    }),
-                  ),
-
-                  const Spacer(),
-
-                  // Get Started / Next pill button
-                  _GetStartedButton(
-                    label: isLast ? 'Get Started' : 'Next',
-                    onTap: _next,
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+              child: _BottomActionTrack(
+                onTriggered: _onGetStarted,
+                dragOffset: _dragOffset,
+                onDragUpdate: (delta) {
+                  setState(() {
+                    _dragOffset = (_dragOffset + delta).clamp(0.0, 180.0);
+                  });
+                },
+                onDragEnd: () {
+                  if (_dragOffset > 100.0) {
+                    _onGetStarted();
+                  } else {
+                    setState(() => _dragOffset = 0.0);
+                  }
+                },
               ),
             ),
           ],
@@ -162,207 +183,56 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-// ── Individual page ────────────────────────────────────────────────────────────
+// ── Wallet Stack Illustration ──────────────────────────────────────────────────
 
-class _OnboardingPage extends StatelessWidget {
-  const _OnboardingPage({
-    required this.page,
-    required this.pageIndex,
-    required this.screenWidth,
-  });
+class _WalletIllustration extends StatelessWidget {
+  const _WalletIllustration({required this.revealProgress});
 
-  final _Page page;
-  final int pageIndex;
-  final double screenWidth;
+  final double revealProgress;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 12),
+    const stackWidth = 310.0;
+    const stackHeight = 290.0;
 
-          // ── Card illustration ──────────────────────────────────────────
-          Expanded(
-            flex: 5,
-            child: Center(
-              child: _CardIllustration(pageIndex: pageIndex),
-            ),
-          ),
+    // Card offsets interpolate between Splash 1.1 (tucked) and Splash 1.2 (revealed)
+    final purpleTop = Tween<double>(begin: 35.0, end: 0.0).transform(revealProgress);
+    final purpleLeft = Tween<double>(begin: 24.0, end: 15.0).transform(revealProgress);
+    final purpleAngle = Tween<double>(begin: 0.0, end: -0.04).transform(revealProgress);
 
-          // ── Text block ────────────────────────────────────────────────
-          Expanded(
-            flex: 4,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 24),
-                Text(
-                  page.headline,
-                  style: AppTextStyles.displayLarge,
-                ),
-                Text(
-                  page.subHeadline,
-                  style: AppTextStyles.displayLarge.copyWith(
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  page.subtitle,
-                  style: AppTextStyles.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+    final whiteTop = Tween<double>(begin: 55.0, end: 38.0).transform(revealProgress);
+    final whiteLeft = Tween<double>(begin: 14.0, end: 8.0).transform(revealProgress);
 
-// ── Card stack illustration ────────────────────────────────────────────────────
-
-class _CardIllustration extends StatelessWidget {
-  const _CardIllustration({required this.pageIndex});
-
-  final int pageIndex;
-
-  // Each page shows a different amount / stat on the front card
-  static const _amounts = ['\$150,000', '\$95,000', '\$55,000'];
-  static const _labels = ['Total Balance', 'Monthly Jobs', 'This Week'];
-
-  @override
-  Widget build(BuildContext context) {
     return SizedBox(
-      width: 280,
-      height: 260,
+      width: stackWidth,
+      height: stackHeight,
       child: Stack(
-        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
         children: [
-          // Back card (tilted)
+          // ── Layer 1: Back Purple Razorpay Card ────────────────────────────
           Positioned(
-            top: 0,
+            top: purpleTop,
+            left: purpleLeft,
             child: Transform.rotate(
-              angle: -0.08,
-              child: _StyledCard(
-                color: const Color(0xFF6C63FF),
-                width: 220,
-                height: 140,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    _CardBadge(label: 'Razorpay'),
-                    const SizedBox(height: 8),
-                    Text(
-                      _amounts[(pageIndex + 1) % 3],
-                      style: AppTextStyles.headlineMedium.copyWith(
-                        color: Colors.white,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              angle: purpleAngle,
+              child: const _PurpleRazorpayCard(),
             ),
           ),
 
-          // Middle card (slightly tilted)
+          // ── Layer 2: Middle White PayPal Card ─────────────────────────────
           Positioned(
-            top: 30,
-            child: Transform.rotate(
-              angle: 0.04,
-              child: _StyledCard(
-                color: const Color(0xFF1C1C2E),
-                width: 230,
-                height: 148,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _CardBadge(label: 'PayPal'),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _amounts[(pageIndex + 2) % 3],
-                          style: AppTextStyles.headlineMedium.copyWith(
-                            color: Colors.white,
-                            fontSize: 20,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Total Balance',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: Colors.white60,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            top: whiteTop,
+            left: whiteLeft,
+            child: const _WhitePayPalCard(),
           ),
 
-          // Front card (straight, biggest)
-          Positioned(
+          // ── Layer 3: Front Obsidian Pocket ────────────────────────────────
+          const Positioned(
             bottom: 0,
-            child: _StyledCard(
-              color: const Color(0xFF1A1A2E),
-              width: 250,
-              height: 156,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // NexHelp branding on card
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          'NexHelp',
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: const Color(0xFFB8FF57),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _amounts[pageIndex % 3],
-                        style: AppTextStyles.displayLarge.copyWith(
-                          color: Colors.white,
-                          fontSize: 26,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _labels[pageIndex % 3],
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: Colors.white60,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+            left: 0,
+            right: 0,
+            child: _FrontPocket(),
           ),
         ],
       ),
@@ -370,119 +240,458 @@ class _CardIllustration extends StatelessWidget {
   }
 }
 
-class _StyledCard extends StatelessWidget {
-  const _StyledCard({
-    required this.color,
-    required this.width,
-    required this.height,
-    required this.child,
-  });
+// ── Layer 1: Purple Razorpay Card ─────────────────────────────────────────────
 
-  final Color color;
-  final double width;
-  final double height;
-  final Widget child;
+class _PurpleRazorpayCard extends StatelessWidget {
+  const _PurpleRazorpayCard();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: width,
-      height: height,
-      padding: const EdgeInsets.all(16),
+      width: 276,
+      height: 165,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFF5E65E8),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 20,
+            color: const Color(0xFF5E65E8).withValues(alpha: 0.28),
+            blurRadius: 18,
             offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: child,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text(
+            '\$55,000',
+            style: TextStyle(
+              fontFamily: 'SFPro',
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+              letterSpacing: -0.3,
+            ),
+          ),
+          // Razorpay Logo
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomPaint(
+                size: const Size(14, 14),
+                painter: _RazorpayBoltPainter(),
+              ),
+              const SizedBox(width: 4),
+              const Text(
+                'Razorpay',
+                style: TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: -0.2,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _CardBadge extends StatelessWidget {
-  const _CardBadge({required this.label});
+// ── Layer 2: White PayPal Card ────────────────────────────────────────────────
 
-  final String label;
+class _WhitePayPalCard extends StatelessWidget {
+  const _WhitePayPalCard();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      width: 294,
+      height: 165,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: Text(
-        label,
-        style: AppTextStyles.bodySmall.copyWith(
-          color: Colors.white70,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text(
+            '\$95,000',
+            style: TextStyle(
+              fontFamily: 'SFPro',
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF111827),
+              letterSpacing: -0.3,
+            ),
+          ),
+          // PayPal Logo
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomPaint(
+                size: const Size(16, 16),
+                painter: _PayPalIconPainter(),
+              ),
+              const SizedBox(width: 4),
+              const Text(
+                'PayPal',
+                style: TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF003087),
+                  fontStyle: FontStyle.italic,
+                  letterSpacing: -0.3,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-// ── Get Started pill button ────────────────────────────────────────────────────
+// ── Layer 3: Front Obsidian Pocket ────────────────────────────────────────────
 
-class _GetStartedButton extends StatelessWidget {
-  const _GetStartedButton({
-    required this.label,
-    required this.onTap,
-  });
-
-  final String label;
-  final VoidCallback onTap;
+class _FrontPocket extends StatelessWidget {
+  const _FrontPocket();
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 52,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(26),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: AppTextStyles.buttonLarge.copyWith(fontSize: 15),
+    return Container(
+      width: 310,
+      height: 180,
+      decoration: BoxDecoration(
+        color: const Color(0xFF101014),
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Top curved thumb dip/cutout
+          CustomPaint(
+            size: const Size(310, 180),
+            painter: _PocketNotchPainter(),
+          ),
+
+          // Top Center Brand Logo (in lime green like Figma)
+          Positioned(
+            top: 14,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Image.asset(
+                'assets/images/nexhelp1.png',
+                height: 17,
+                fit: BoxFit.contain,
+                color: const Color(0xFFD4FB47), // Lime accent matching Figma Finera
+                errorBuilder: (context, error, stackTrace) => const Text(
+                  'NexHelp',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    fontStyle: FontStyle.italic,
+                    color: Color(0xFFD4FB47),
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(width: 8),
-            // Arrow + dots row matching the Figma button
-            Row(
+          ),
+
+          // Total Balance Info
+          Positioned(
+            bottom: 24,
+            left: 24,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.chevron_right, color: Colors.white, size: 18),
-                const SizedBox(width: 2),
-                ...List.generate(
-                  4,
-                  (_) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 1.5),
-                    child: Container(
-                      width: 4,
-                      height: 4,
-                      decoration: const BoxDecoration(
-                        color: Colors.white54,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
+                const Text(
+                  '\$150,000',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Total Balance',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white.withValues(alpha: 0.6),
+                    letterSpacing: -0.1,
                   ),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Pocket Notch Painter ──────────────────────────────────────────────────────
+
+class _PocketNotchPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.05)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    // Subtle highlight on the top lip of the pocket
+    final path = Path();
+    path.moveTo(24, 0);
+    path.lineTo(size.width * 0.34, 0);
+    path.quadraticBezierTo(
+      size.width * 0.38,
+      0,
+      size.width * 0.42,
+      6,
+    );
+    path.quadraticBezierTo(
+      size.width * 0.5,
+      12,
+      size.width * 0.58,
+      6,
+    );
+    path.quadraticBezierTo(
+      size.width * 0.62,
+      0,
+      size.width * 0.66,
+      0,
+    );
+    path.lineTo(size.width - 24, 0);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+// ── Razorpay Bolt Icon Painter ────────────────────────────────────────────────
+
+class _RazorpayBoltPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    final path = Path();
+    path.moveTo(size.width * 0.6, 0);
+    path.lineTo(size.width * 0.15, size.height * 0.58);
+    path.lineTo(size.width * 0.5, size.height * 0.58);
+    path.lineTo(size.width * 0.4, size.height);
+    path.lineTo(size.width * 0.85, size.height * 0.42);
+    path.lineTo(size.width * 0.52, size.height * 0.42);
+    path.close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+// ── PayPal Double-P Icon Painter ──────────────────────────────────────────────
+
+class _PayPalIconPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final darkBlue = Paint()
+      ..color = const Color(0xFF003087)
+      ..style = PaintingStyle.fill;
+
+    final lightBlue = Paint()
+      ..color = const Color(0xFF0079C1)
+      ..style = PaintingStyle.fill;
+
+    // First P (Dark Blue, back)
+    final path1 = Path();
+    path1.moveTo(size.width * 0.15, 0);
+    path1.lineTo(size.width * 0.55, 0);
+    path1.cubicTo(size.width * 0.75, 0, size.width * 0.8, size.height * 0.25, size.width * 0.75, size.height * 0.42);
+    path1.cubicTo(size.width * 0.7, size.height * 0.55, size.width * 0.55, size.height * 0.58, size.width * 0.4, size.height * 0.58);
+    path1.lineTo(size.width * 0.28, size.height * 0.95);
+    path1.lineTo(size.width * 0.1, size.height * 0.95);
+    path1.close();
+    canvas.drawPath(path1, darkBlue);
+
+    // Second P (Light Blue, front)
+    final path2 = Path();
+    path2.moveTo(size.width * 0.35, size.height * 0.15);
+    path2.lineTo(size.width * 0.75, size.height * 0.15);
+    path2.cubicTo(size.width * 0.95, size.height * 0.15, size.width * 1.0, size.height * 0.4, size.width * 0.95, size.height * 0.57);
+    path2.cubicTo(size.width * 0.9, size.height * 0.7, size.width * 0.75, size.height * 0.73, size.width * 0.6, size.height * 0.73);
+    path2.lineTo(size.width * 0.48, size.height);
+    path2.lineTo(size.width * 0.3, size.height);
+    path2.close();
+    canvas.drawPath(path2, lightBlue);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+// ── Bottom Action Pill Track [ Get Started > > > > ] ──────────────────────────
+
+class _BottomActionTrack extends StatefulWidget {
+  const _BottomActionTrack({
+    required this.onTriggered,
+    required this.dragOffset,
+    required this.onDragUpdate,
+    required this.onDragEnd,
+  });
+
+  final VoidCallback onTriggered;
+  final double dragOffset;
+  final ValueChanged<double> onDragUpdate;
+  final VoidCallback onDragEnd;
+
+  @override
+  State<_BottomActionTrack> createState() => _BottomActionTrackState();
+}
+
+class _BottomActionTrackState extends State<_BottomActionTrack>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shimmerCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _shimmerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _shimmerCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const trackHeight = 60.0;
+    const buttonHeight = 48.0;
+
+    return Container(
+      height: trackHeight,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F0F12),
+        borderRadius: BorderRadius.circular(trackHeight / 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.centerLeft,
+        children: [
+          // Right-hand Chevrons > > > >
+          Positioned(
+            right: 28,
+            child: AnimatedBuilder(
+              animation: _shimmerCtrl,
+              builder: (context, _) {
+                final t = _shimmerCtrl.value;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(4, (index) {
+                    // Staggered chevron pulse
+                    final wave = math.sin((t * 2 * math.pi) - (index * 0.6));
+                    final opacity = (0.25 + 0.45 * (wave + 1) / 2).clamp(0.2, 0.85);
+
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: Icon(
+                        Icons.chevron_right,
+                        color: Colors.white.withValues(alpha: opacity),
+                        size: 20,
+                      ),
+                    );
+                  }),
+                );
+              },
+            ),
+          ),
+
+          // Left-hand Blue "Get Started" Pill Button
+          Positioned(
+            left: 6 + widget.dragOffset,
+            child: GestureDetector(
+              onTap: widget.onTriggered,
+              onHorizontalDragUpdate: (details) =>
+                  widget.onDragUpdate(details.delta.dx),
+              onHorizontalDragEnd: (_) => widget.onDragEnd(),
+              child: Container(
+                height: buttonHeight,
+                padding: const EdgeInsets.symmetric(horizontal: 26),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E60FF),
+                  borderRadius: BorderRadius.circular(buttonHeight / 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF1E60FF).withValues(alpha: 0.4),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Center(
+                  child: Text(
+                    'Get Started',
+                    style: TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
