@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'routes.dart';
+import '../shell/consumer_shell.dart';
+import '../../features/splash/splash_screen.dart';
+import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/auth/presentation/screens/sign_in_screen.dart';
+import '../../features/auth/presentation/screens/otp_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/explore/presentation/screens/explore_screen.dart';
+import '../../features/bookings/presentation/screens/bookings_screen.dart';
+import '../../features/messages/presentation/screens/messages_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: Routes.splash,
+    redirect: (context, state) {
+      final session = Supabase.instance.client.auth.currentSession;
+      final isSignedIn = session != null;
+      final path = state.uri.path;
+
+      final isAuthRoute = path == Routes.splash ||
+          path == Routes.onboarding ||
+          path == Routes.signIn ||
+          path == Routes.otp;
+
+      if (!isSignedIn && !isAuthRoute) return Routes.signIn;
+      if (isSignedIn && path == Routes.signIn) return Routes.home;
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: Routes.splash,
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const SplashScreen(),
+          transitionsBuilder: (context, anim, secAnim, child) =>
+              FadeTransition(opacity: anim, child: child),
+        ),
+      ),
+      GoRoute(
+        path: Routes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: Routes.signIn,
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const SignInScreen(),
+          transitionsBuilder: (context, anim, secAnim, child) =>
+              FadeTransition(opacity: anim, child: child),
+        ),
+      ),
+      GoRoute(
+        path: Routes.otp,
+        builder: (context, state) => OtpScreen(
+          destination: state.uri.queryParameters['dest'] ?? '',
+          isPhone: state.uri.queryParameters['isPhone'] == 'true',
+        ),
+      ),
+      ShellRoute(
+        builder: (context, state, child) => ConsumerShell(child: child),
+        routes: [
+          GoRoute(
+            path: Routes.home,
+            builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: Routes.explore,
+            builder: (context, state) => const ExploreScreen(),
+          ),
+          GoRoute(
+            path: Routes.bookings,
+            builder: (context, state) => const BookingsScreen(),
+          ),
+          GoRoute(
+            path: Routes.messages,
+            builder: (context, state) => const MessagesScreen(),
+          ),
+          GoRoute(
+            path: Routes.profile,
+            builder: (context, state) => const ProfileScreen(),
+          ),
+          GoRoute(
+            path: Routes.settings,
+            builder: (context, state) => const SettingsScreen(),
+          ),
+        ],
+      ),
+    ],
+  );
+});
