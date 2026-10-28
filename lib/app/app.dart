@@ -14,6 +14,11 @@ class ConsumerApp extends ConsumerWidget {
       theme: AppTheme.light,
       debugShowCheckedModeBanner: false,
       routerConfig: router,
+      locale: const Locale('en', 'US'),
+      supportedLocales: const [
+        Locale('en', 'US'),
+        Locale('en', 'IN'),
+      ],
     );
   }
 }

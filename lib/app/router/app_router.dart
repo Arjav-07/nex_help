@@ -12,10 +12,16 @@ import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/explore/presentation/screens/explore_screen.dart';
+import '../../features/explore/presentation/screens/all_services_screen.dart';
 import '../../features/bookings/presentation/screens/bookings_screen.dart';
+import '../../features/bookings/presentation/screens/book_service_screen.dart';
 import '../../features/messages/presentation/screens/messages_screen.dart';
+import '../../features/messages/presentation/screens/chat_detail_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/location/presentation/screens/map_picker_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -94,6 +100,54 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           isPhone: state.uri.queryParameters['isPhone'] == 'true',
         ),
       ),
+      GoRoute(
+        path: Routes.mapPicker,
+        builder: (context, state) => const MapPickerScreen(),
+      ),
+      GoRoute(
+        path: Routes.allServices,
+        builder: (context, state) {
+          final cat = state.uri.queryParameters['category'];
+          return AllServicesScreen(initialCategoryId: cat);
+        },
+      ),
+      GoRoute(
+        path: Routes.bookService,
+        builder: (context, state) {
+          final serviceId = state.uri.queryParameters['id'];
+          final title = state.uri.queryParameters['title'];
+          final category = state.uri.queryParameters['category'];
+          final priceStr = state.uri.queryParameters['price'];
+          final price = priceStr != null ? int.tryParse(priceStr) : null;
+          return BookServiceScreen(
+            serviceId: serviceId,
+            serviceTitle: title,
+            category: category,
+            price: price,
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.chatDetail,
+        builder: (context, state) {
+          final name = state.uri.queryParameters['name'];
+          final service = state.uri.queryParameters['service'];
+          final order = state.uri.queryParameters['order'];
+          return ChatDetailScreen(
+            providerName: name,
+            serviceName: service,
+            orderId: order,
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.editProfile,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: Routes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
+      ),
       ShellRoute(
         builder: (context, state, child) => ConsumerShell(child: child),
         routes: [
@@ -119,7 +173,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.settings,
-            builder: (context, state) => const SettingsScreen(),
+            builder: (context, state) => const ProfileScreen(),
           ),
         ],
       ),

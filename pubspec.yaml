@@ -44,6 +44,7 @@ flutter:
     - assets/images/
     - assets/images/nexhelp1.png
     - assets/icons/
+    - assets/icons/service/
     - assets/icons/apple-logo.png
     - assets/icons/google.png
     - assets/icons/mail.png

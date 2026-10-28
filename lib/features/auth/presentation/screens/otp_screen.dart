@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nexhelp_ui/nexhelp_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../app/router/routes.dart';
 
@@ -146,7 +147,7 @@ class _OtpScreenState extends State<OtpScreen> {
                       ),
                       Image.asset(
                         'assets/images/nexhelp1.png',
-                        height: 24,
+                        height: 28,
                         fit: BoxFit.contain,
                         color: const Color(0xFF111827),
                         errorBuilder: (context, error, stackTrace) =>
@@ -464,11 +465,20 @@ class _OvalOtpBox extends StatelessWidget {
           ),
           decoration: const InputDecoration(
             counterText: '',
-            border: InputBorder.none,
             isDense: true,
+            filled: false,
+            fillColor: Colors.transparent,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            errorBorder: InputBorder.none,
+            focusedErrorBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
             contentPadding: EdgeInsets.zero,
           ),
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          inputFormatters: const [
+            EnglishDigitOnlyFormatter(maxLength: 1),
+          ],
           onChanged: onChanged,
         ),
       ),

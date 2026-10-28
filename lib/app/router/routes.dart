@@ -9,6 +9,11 @@ abstract final class Routes {
   static const String bookings    = '/bookings';
   static const String messages    = '/messages';
   static const String profile     = '/profile';
+  static const String editProfile = '/profile/edit';
   static const String settings    = '/settings';
   static const String notifications = '/notifications';
+  static const String mapPicker   = '/map-picker';
+  static const String allServices = '/services/all';
+  static const String bookService = '/book-service';
+  static const String chatDetail  = '/chat';
 }

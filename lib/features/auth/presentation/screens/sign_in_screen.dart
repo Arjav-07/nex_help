@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nexhelp_ui/nexhelp_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../app/router/routes.dart';
 
@@ -103,7 +104,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Future<void> _verify() async {
     if (!_formKey.currentState!.validate()) return;
     final isPhone = ref.read(_signInProvider).usePhone;
-    final value = (isPhone ? _phoneCtrl.text : _emailCtrl.text).trim();
+    final rawValue = (isPhone ? _phoneCtrl.text : _emailCtrl.text).trim();
+    final value = isPhone
+        ? EnglishDigitOnlyFormatter.extractEnglishDigits(rawValue)
+        : rawValue;
     final ok = await ref.read(_signInProvider.notifier).sendOtp(value);
     if (ok && mounted) {
       context.push(
@@ -135,8 +139,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   children: [
                     // Brand Logo
                     Image.asset(
-                      'assets/images/nexhelp1.png',
-                      height: 24,
+                      'assets/images/nex_help_blacklogo.png',
+                      height: 28,
                       fit: BoxFit.contain,
                       color: const Color(0xFF111827),
                       errorBuilder: (context, error, stackTrace) => const Text(
@@ -418,6 +422,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
                 _SocialConnectButton(
                   iconPath: 'assets/icons/apple-logo.png',
+                  iconColor: Colors.white,
                   label: 'Connect with Apple',
                   onTap: () {
                     // Apple Sign-In action
@@ -463,6 +468,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           child: TextFormField(
             controller: _emailCtrl,
             keyboardType: TextInputType.emailAddress,
+            textAlignVertical: TextAlignVertical.center,
             style: const TextStyle(
               fontFamily: 'SFPro',
               fontSize: 15,
@@ -470,7 +476,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               color: Color(0xFF111827),
             ),
             decoration: const InputDecoration(
+              isDense: true,
+              filled: false,
+              fillColor: Colors.transparent,
               border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
               hintText: 'Enter your email',
               hintStyle: TextStyle(
                 fontFamily: 'SFPro',
@@ -478,8 +493,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 fontWeight: FontWeight.w400,
                 color: Color(0xFF9CA3AF),
               ),
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
             ),
             validator: (v) {
               final isPhone = ref.read(_signInProvider).usePhone;
@@ -529,14 +542,28 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           child: TextFormField(
             controller: _phoneCtrl,
             keyboardType: TextInputType.phone,
+            textAlignVertical: TextAlignVertical.center,
+            inputFormatters: const [
+              EnglishPhoneNumberFormatter(),
+            ],
             style: const TextStyle(
               fontFamily: 'SFPro',
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
               color: Color(0xFF111827),
             ),
             decoration: const InputDecoration(
+              isDense: true,
+              filled: false,
+              fillColor: Colors.transparent,
               border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
               hintText: 'Enter your mobile number',
               hintStyle: TextStyle(
                 fontFamily: 'SFPro',
@@ -544,14 +571,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 fontWeight: FontWeight.w400,
                 color: Color(0xFF9CA3AF),
               ),
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
             ),
             validator: (v) {
               final isPhone = ref.read(_signInProvider).usePhone;
               if (!isPhone) return null;
-              if (v == null || v.trim().isEmpty) {
-                return 'Enter your mobile number';
+              final clean = EnglishDigitOnlyFormatter.extractEnglishDigits(v ?? '');
+              if (clean.length < 10) {
+                return 'Enter a valid 10-digit mobile number';
               }
               return null;
             },
@@ -679,11 +705,13 @@ class _SocialConnectButton extends StatelessWidget {
     required this.iconPath,
     required this.label,
     required this.onTap,
+    this.iconColor,
   });
 
   final String iconPath;
   final String label;
   final VoidCallback onTap;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -703,27 +731,23 @@ class _SocialConnectButton extends StatelessWidget {
             ),
           ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Row(
           children: [
-            // White circular badge for icon
-            Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
+            SizedBox(
+              width: 24,
+              height: 24,
               child: Center(
                 child: Image.asset(
                   iconPath,
                   width: 20,
                   height: 20,
+                  color: iconColor,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
+                  errorBuilder: (context, error, stackTrace) => Icon(
                     Icons.login,
                     size: 18,
-                    color: Colors.black,
+                    color: iconColor ?? Colors.white,
                   ),
                 ),
               ),

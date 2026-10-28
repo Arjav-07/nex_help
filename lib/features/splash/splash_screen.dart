@@ -116,27 +116,31 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.splashTop,
+      backgroundColor: const Color(0xFF0056F7),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.splashTop, AppColors.splashBottom],
+            colors: [Color(0xFF0056F7), Color(0xFF024FE6)],
           ),
         ),
         child: Stack(
           children: [
-            // ── Dot-grid texture (bottom decorative strip, completely static) ───
+            // ── Dot-grid texture image from assets ───────────────────────────
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              height: 200,
-              child: CustomPaint(painter: _DotGridPainter()),
+              child: Image.asset(
+                'assets/icons/splash backgorund dots.png',
+                width: double.infinity,
+                fit: BoxFit.fitWidth,
+                alignment: Alignment.bottomCenter,
+              ),
             ),
 
-            // ── Centred logo ──────────────────────────────────────────────
+            // ── Centred logo & subtitle ───────────────────────────────────
             Center(
               child: FadeTransition(
                 opacity: _zoomInFade,
@@ -162,39 +166,34 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-// ── NexHelp logo asset image ─────────────────────────────────────────────────
+// ── NexHelp logo asset image & subtitle ──────────────────────────────────────
 
 class _NexHelpLogo extends StatelessWidget {
   const _NexHelpLogo();
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      'assets/images/nexhelp1.png',
-      width: 220,
-      fit: BoxFit.contain,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(
+          'assets/images/nexhelp1.png',
+          width: 230,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          'Your Trusted Service Provider',
+          style: TextStyle(
+            fontFamily: 'SFPro',
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: Colors.white,
+            letterSpacing: 0.15,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
-}
-
-// ── Dot-grid decorative painter ───────────────────────────────────────────────
-
-class _DotGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    const dotRadius = 1.8;
-    const spacing = 22.0;
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.12)
-      ..style = PaintingStyle.fill;
-
-    for (double y = 0; y < size.height; y += spacing) {
-      for (double x = 0; x < size.width; x += spacing) {
-        canvas.drawCircle(Offset(x, y), dotRadius, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

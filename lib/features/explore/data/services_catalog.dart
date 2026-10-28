@@ -1,0 +1,543 @@
+import 'package:flutter/material.dart';
+import '../models/service_models.dart';
+
+class ServicesCatalog {
+  const ServicesCatalog._();
+
+  static const List<CategoryModel> categories = [
+    CategoryModel(
+      id: 'electrician',
+      name: 'Electrician',
+      shortName: 'Electric',
+      icon: Icons.bolt_rounded,
+    ),
+    CategoryModel(
+      id: 'cleaning',
+      name: 'Cleaning',
+      shortName: 'Cleaning',
+      icon: Icons.cleaning_services_rounded,
+    ),
+    CategoryModel(
+      id: 'appliance',
+      name: 'Appliance',
+      shortName: 'Appliance',
+      icon: Icons.mode_fan_off_rounded,
+    ),
+    CategoryModel(
+      id: 'plumbing',
+      name: 'Plumbing',
+      shortName: 'Plumbing',
+      icon: Icons.plumbing_rounded,
+    ),
+    CategoryModel(
+      id: 'painter',
+      name: 'Painter',
+      shortName: 'Painter',
+      icon: Icons.format_paint_rounded,
+    ),
+    CategoryModel(
+      id: 'water_supply',
+      name: 'Water Supply',
+      shortName: 'Water',
+      icon: Icons.water_drop_outlined,
+    ),
+    CategoryModel(
+      id: 'vehicle',
+      name: 'Vehicle',
+      shortName: 'Vehicle',
+      icon: Icons.directions_car_rounded,
+    ),
+    CategoryModel(
+      id: 'more',
+      name: 'More (24+)',
+      shortName: 'More',
+      icon: Icons.grid_view_rounded,
+    ),
+  ];
+
+  static const List<ServiceItemModel> allServices = [
+    // ── 1. Electrician (6 Services) ──────────────────────────────────────────
+    ServiceItemModel(
+      id: 'switch_socket',
+      title: 'Switch & Socket',
+      subtitle: 'Fixing loose wiring, damaged sockets & switchboards',
+      categoryId: 'electrician',
+      categoryName: 'Electrician',
+      rating: 4.8,
+      reviews: '1.2k',
+      originalPrice: 299,
+      price: 199,
+      imageUrl:
+          'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'fan_repair',
+      title: 'Fan Install & Repair',
+      subtitle: 'Ceiling & exhaust fan setup, regulator replacement',
+      categoryId: 'electrician',
+      categoryName: 'Electrician',
+      rating: 4.9,
+      reviews: '850',
+      originalPrice: 349,
+      price: 249,
+      imageUrl:
+          'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'light_fitting',
+      title: 'Light Fitting',
+      subtitle: 'Chandelier, LED panel & decorative hanging lights',
+      categoryId: 'electrician',
+      categoryName: 'Electrician',
+      rating: 4.7,
+      reviews: '2.1k',
+      originalPrice: 399,
+      price: 299,
+      imageUrl:
+          'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'wiring_work',
+      title: 'Wiring Work',
+      subtitle: 'Complete home rewiring, short-circuit & MCB issues',
+      categoryId: 'electrician',
+      categoryName: 'Electrician',
+      rating: 4.9,
+      reviews: '940',
+      originalPrice: 599,
+      price: 449,
+      imageUrl:
+          'https://images.unsplash.com/photo-1544717305-2782549b5136?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'inverter_service',
+      title: 'Inverter & Battery',
+      subtitle: 'Fuse repair, water top-up & backup optimization',
+      categoryId: 'electrician',
+      categoryName: 'Electrician',
+      rating: 4.8,
+      reviews: '620',
+      originalPrice: 499,
+      price: 349,
+      imageUrl:
+          'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'doorbell_setup',
+      title: 'Doorbell & Intercom',
+      subtitle: 'Smart video doorbell installation and wiring repair',
+      categoryId: 'electrician',
+      categoryName: 'Electrician',
+      rating: 4.8,
+      reviews: '410',
+      originalPrice: 249,
+      price: 179,
+      imageUrl:
+          'https://images.unsplash.com/photo-1558002038-1055907df827?w=500&auto=format&fit=crop',
+    ),
+
+    // ── 2. Cleaning (4 Services) ─────────────────────────────────────────────
+    ServiceItemModel(
+      id: 'deep_home_cleaning',
+      title: 'Full Home Deep Clean',
+      subtitle: 'Dust removal, floor scrubbing & full sanitization',
+      categoryId: 'cleaning',
+      categoryName: 'Cleaning',
+      rating: 4.9,
+      reviews: '3.4k',
+      originalPrice: 1999,
+      price: 1499,
+      imageUrl:
+          'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'kitchen_cleaning',
+      title: 'Kitchen Deep Clean',
+      subtitle: 'Oil grease removal, chimney wash & slab polish',
+      categoryId: 'cleaning',
+      categoryName: 'Cleaning',
+      rating: 4.8,
+      reviews: '1.8k',
+      originalPrice: 899,
+      price: 699,
+      imageUrl:
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'sofa_cleaning',
+      title: 'Sofa & Carpet Wash',
+      subtitle: 'Deep foam shampooing, stain removal & drying',
+      categoryId: 'cleaning',
+      categoryName: 'Cleaning',
+      rating: 4.7,
+      reviews: '980',
+      originalPrice: 799,
+      price: 549,
+      imageUrl:
+          'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'bathroom_cleaning',
+      title: 'Bathroom Sanitization',
+      subtitle: 'Hard water stain removal & tile descaling',
+      categoryId: 'cleaning',
+      categoryName: 'Cleaning',
+      rating: 4.8,
+      reviews: '2.5k',
+      originalPrice: 599,
+      price: 399,
+      imageUrl:
+          'https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=500&auto=format&fit=crop',
+    ),
+
+    // ── 3. Appliance (5 Services) ────────────────────────────────────────────
+    ServiceItemModel(
+      id: 'ac_service',
+      title: 'AC Jet Pump Clean',
+      subtitle: 'High-pressure filter wash, gas check & cooling coil',
+      categoryId: 'appliance',
+      categoryName: 'Appliance',
+      rating: 4.9,
+      reviews: '4.2k',
+      originalPrice: 699,
+      price: 499,
+      imageUrl:
+          'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'refrigerator_repair',
+      title: 'Refrigerator Repair',
+      subtitle: 'Cooling issues, compressor check & gas refilling',
+      categoryId: 'appliance',
+      categoryName: 'Appliance',
+      rating: 4.8,
+      reviews: '1.1k',
+      originalPrice: 549,
+      price: 399,
+      imageUrl:
+          'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'washing_machine_repair',
+      title: 'Washing Machine',
+      subtitle: 'Drum spin fix, water drainage motor & PCB repair',
+      categoryId: 'appliance',
+      categoryName: 'Appliance',
+      rating: 4.7,
+      reviews: '890',
+      originalPrice: 499,
+      price: 349,
+      imageUrl:
+          'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'geyser_service',
+      title: 'Geyser Repair & Setup',
+      subtitle: 'Thermostat replacement, coil scaling & installation',
+      categoryId: 'appliance',
+      categoryName: 'Appliance',
+      rating: 4.8,
+      reviews: '750',
+      originalPrice: 449,
+      price: 299,
+      imageUrl:
+          'https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'microwave_repair',
+      title: 'Microwave & Oven Repair',
+      subtitle: 'Heating element fix, turntable & touch panel check',
+      categoryId: 'appliance',
+      categoryName: 'Appliance',
+      rating: 4.7,
+      reviews: '610',
+      originalPrice: 499,
+      price: 329,
+      imageUrl:
+          'https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?w=500&auto=format&fit=crop',
+    ),
+
+    // ── 4. Plumbing (5 Services) ─────────────────────────────────────────────
+    ServiceItemModel(
+      id: 'tap_mixer_repair',
+      title: 'Tap & Mixer Repair',
+      subtitle: 'Dripping tap fix, shower installation & cartridge swap',
+      categoryId: 'plumbing',
+      categoryName: 'Plumbing',
+      rating: 4.8,
+      reviews: '1.6k',
+      originalPrice: 249,
+      price: 179,
+      imageUrl:
+          'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'drain_unclogging',
+      title: 'Drain & Pipe Unclog',
+      subtitle: 'Sink, toilet & main drainage blockage removal',
+      categoryId: 'plumbing',
+      categoryName: 'Plumbing',
+      rating: 4.9,
+      reviews: '2.0k',
+      originalPrice: 399,
+      price: 269,
+      imageUrl:
+          'https://images.unsplash.com/photo-1504148455328-c376907d081c?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'water_tank_cleaning',
+      title: 'Water Tank Cleaning',
+      subtitle: 'UV germicidal vacuum cleaning & sludge removal',
+      categoryId: 'plumbing',
+      categoryName: 'Plumbing',
+      rating: 4.9,
+      reviews: '920',
+      originalPrice: 899,
+      price: 649,
+      imageUrl:
+          'https://images.unsplash.com/photo-1542013936693-884638332954?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'motor_pump_repair',
+      title: 'Water Motor Pump',
+      subtitle: 'Capacitor replacement, rewinding & pipe leakage check',
+      categoryId: 'plumbing',
+      categoryName: 'Plumbing',
+      rating: 4.7,
+      reviews: '580',
+      originalPrice: 499,
+      price: 349,
+      imageUrl:
+          'https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'toilet_flush_repair',
+      title: 'Toilet & Flush Fitting',
+      subtitle: 'Cistern leak repair, ball valve & seat cover change',
+      categoryId: 'plumbing',
+      categoryName: 'Plumbing',
+      rating: 4.8,
+      reviews: '1.1k',
+      originalPrice: 450,
+      price: 299,
+      imageUrl:
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=500&auto=format&fit=crop',
+    ),
+
+    // ── 5. Painter (4 Services) ──────────────────────────────────────────────
+    ServiceItemModel(
+      id: 'room_painting',
+      title: 'Single Room Painting',
+      subtitle: 'Wall putty, 2 coats primer & washable premium emulsion',
+      categoryId: 'painter',
+      categoryName: 'Painter',
+      rating: 4.9,
+      reviews: '810',
+      originalPrice: 2999,
+      price: 2199,
+      imageUrl:
+          'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'waterproofing',
+      title: 'Wall Damp Proofing',
+      subtitle: 'Crack seal, anti-fungal epoxy coating & leakage stop',
+      categoryId: 'painter',
+      categoryName: 'Painter',
+      rating: 4.8,
+      reviews: '640',
+      originalPrice: 1499,
+      price: 999,
+      imageUrl:
+          'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'full_home_painting',
+      title: 'Complete 2BHK/3BHK Painting',
+      subtitle: 'Full interior wall masking, texture accents & finish',
+      categoryId: 'painter',
+      categoryName: 'Painter',
+      rating: 4.9,
+      reviews: '1.4k',
+      originalPrice: 11999,
+      price: 7999,
+      imageUrl:
+          'https://images.unsplash.com/photo-1562259929-b4e1fd3aef09?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'metal_grill_paint',
+      title: 'Metal Grill & Gate Enamel',
+      subtitle: 'Anti-rust red oxide primer & high gloss oil coat',
+      categoryId: 'painter',
+      categoryName: 'Painter',
+      rating: 4.7,
+      reviews: '420',
+      originalPrice: 999,
+      price: 699,
+      imageUrl:
+          'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=500&auto=format&fit=crop',
+    ),
+
+    // ── 6. Water Supply (4 Services) ─────────────────────────────────────────
+    ServiceItemModel(
+      id: 'water_jar_20l',
+      title: '20L Mineral Water Jar',
+      subtitle: 'RO + UV sanitized chilled water can delivered to doorstep',
+      categoryId: 'water_supply',
+      categoryName: 'Water Supply',
+      rating: 4.9,
+      reviews: '5.2k',
+      originalPrice: 90,
+      price: 65,
+      imageUrl:
+          'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'water_tanker_1000',
+      title: 'Emergency Tanker 1000L',
+      subtitle: 'Potable sweet drinking water delivered within 45 mins',
+      categoryId: 'water_supply',
+      categoryName: 'Water Supply',
+      rating: 4.8,
+      reviews: '2.3k',
+      originalPrice: 950,
+      price: 699,
+      imageUrl:
+          'https://images.unsplash.com/photo-1542013936693-884638332954?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'ro_purifier_filter',
+      title: 'RO Water Purifier Service',
+      subtitle: 'Sediment, carbon filter change & TDS calibration',
+      categoryId: 'water_supply',
+      categoryName: 'Water Supply',
+      rating: 4.8,
+      reviews: '870',
+      originalPrice: 499,
+      price: 349,
+      imageUrl:
+          'https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'commercial_tanker_5000',
+      title: 'Society Tanker 5000L',
+      subtitle: 'Bulk water refill for residential societies & towers',
+      categoryId: 'water_supply',
+      categoryName: 'Water Supply',
+      rating: 4.9,
+      reviews: '610',
+      originalPrice: 2400,
+      price: 1899,
+      imageUrl:
+          'https://images.unsplash.com/photo-1504148455328-c376907d081c?w=500&auto=format&fit=crop',
+    ),
+
+    // ── 7. Vehicle (4 Services) ──────────────────────────────────────────────
+    ServiceItemModel(
+      id: 'car_wash_wax',
+      title: 'Doorstep Car Foam Wash',
+      subtitle: 'High-pressure foam wash, tire dressing & liquid wax',
+      categoryId: 'vehicle',
+      categoryName: 'Vehicle',
+      rating: 4.9,
+      reviews: '2.8k',
+      originalPrice: 699,
+      price: 449,
+      imageUrl:
+          'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'bike_general_service',
+      title: 'Two-Wheeler Service',
+      subtitle: 'Engine oil top-up, spark plug & chain lubrication',
+      categoryId: 'vehicle',
+      categoryName: 'Vehicle',
+      rating: 4.8,
+      reviews: '1.9k',
+      originalPrice: 499,
+      price: 349,
+      imageUrl:
+          'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'car_interior_vacuum',
+      title: 'Car Interior Deep Clean',
+      subtitle: 'Seat fabric extraction, AC vent sanitation & deodorizing',
+      categoryId: 'vehicle',
+      categoryName: 'Vehicle',
+      rating: 4.8,
+      reviews: '1.2k',
+      originalPrice: 899,
+      price: 599,
+      imageUrl:
+          'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'puncture_jumpstart',
+      title: 'Emergency Puncture & Battery',
+      subtitle: 'Tubeless tyre puncture repair & battery jumpstart',
+      categoryId: 'vehicle',
+      categoryName: 'Vehicle',
+      rating: 4.7,
+      reviews: '830',
+      originalPrice: 299,
+      price: 199,
+      imageUrl:
+          'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=500&auto=format&fit=crop',
+    ),
+
+    // ── 8. More / Essential Services (4 Services) ────────────────────────────
+    ServiceItemModel(
+      id: 'pest_control',
+      title: 'Full Home Pest Control',
+      subtitle: 'Cockroach, bedbug & termite odorless chemical spray',
+      categoryId: 'more',
+      categoryName: 'More',
+      rating: 4.9,
+      reviews: '3.1k',
+      originalPrice: 1199,
+      price: 799,
+      imageUrl:
+          'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'carpenter_repair',
+      title: 'Carpenter Furniture Fix',
+      subtitle: 'Door lock, wardrobe hinge & bed frame repair',
+      categoryId: 'more',
+      categoryName: 'More',
+      rating: 4.8,
+      reviews: '1.7k',
+      originalPrice: 399,
+      price: 249,
+      imageUrl:
+          'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'cctv_install',
+      title: 'CCTV Camera Setup',
+      subtitle: 'HD security camera installation & mobile live link',
+      categoryId: 'more',
+      categoryName: 'More',
+      rating: 4.9,
+      reviews: '940',
+      originalPrice: 750,
+      price: 499,
+      imageUrl:
+          'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=500&auto=format&fit=crop',
+    ),
+    ServiceItemModel(
+      id: 'packers_movers',
+      title: 'Packers & Movers Surat',
+      subtitle: 'Secure bubble wrap, loading & doorstep shifting',
+      categoryId: 'more',
+      categoryName: 'More',
+      rating: 4.8,
+      reviews: '1.5k',
+      originalPrice: 3499,
+      price: 2499,
+      imageUrl:
+          'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=500&auto=format&fit=crop',
+    ),
+  ];
+}

@@ -24,7 +24,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   late final AnimationController _cardAnimCtrl;
   late final Animation<double> _cardRevealAnim;
 
-  double _dragOffset = 0.0;
   bool _isNavigating = false;
 
   @override
@@ -161,19 +160,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
               child: _BottomActionTrack(
                 onTriggered: _onGetStarted,
-                dragOffset: _dragOffset,
-                onDragUpdate: (delta) {
-                  setState(() {
-                    _dragOffset = (_dragOffset + delta).clamp(0.0, 180.0);
-                  });
-                },
-                onDragEnd: () {
-                  if (_dragOffset > 100.0) {
-                    _onGetStarted();
-                  } else {
-                    setState(() => _dragOffset = 0.0);
-                  }
-                },
               ),
             ),
           ],
@@ -571,23 +557,23 @@ class _PayPalIconPainter extends CustomPainter {
 class _BottomActionTrack extends StatefulWidget {
   const _BottomActionTrack({
     required this.onTriggered,
-    required this.dragOffset,
-    required this.onDragUpdate,
-    required this.onDragEnd,
   });
 
   final VoidCallback onTriggered;
-  final double dragOffset;
-  final ValueChanged<double> onDragUpdate;
-  final VoidCallback onDragEnd;
 
   @override
   State<_BottomActionTrack> createState() => _BottomActionTrackState();
 }
 
 class _BottomActionTrackState extends State<_BottomActionTrack>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _shimmerCtrl;
+  late final AnimationController _slideCtrl;
+
+  double _dragOffset = 0.0;
+  double _animStartOffset = 0.0;
+  double _animTargetOffset = 0.0;
+  bool _isTriggered = false;
 
   @override
   void initState() {
@@ -596,12 +582,74 @@ class _BottomActionTrackState extends State<_BottomActionTrack>
       vsync: this,
       duration: const Duration(milliseconds: 1600),
     )..repeat();
+
+    _slideCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 260),
+    )..addListener(() {
+        setState(() {
+          _dragOffset = _animStartOffset +
+              (_animTargetOffset - _animStartOffset) *
+                  Curves.easeOutCubic.transform(_slideCtrl.value);
+        });
+      });
   }
 
   @override
   void dispose() {
     _shimmerCtrl.dispose();
+    _slideCtrl.dispose();
     super.dispose();
+  }
+
+  void _animateToEndAndTrigger(double maxDragOffset) {
+    if (_isTriggered) return;
+    _isTriggered = true;
+    _slideCtrl.stop();
+    _animStartOffset = _dragOffset;
+    _animTargetOffset = maxDragOffset;
+    _slideCtrl.forward(from: 0.0).then((_) {
+      if (mounted) {
+        HapticFeedback.mediumImpact();
+        widget.onTriggered();
+      }
+    });
+  }
+
+  void _animateToStart() {
+    if (_isTriggered) return;
+    _slideCtrl.stop();
+    _animStartOffset = _dragOffset;
+    _animTargetOffset = 0.0;
+    _slideCtrl.forward(from: 0.0);
+  }
+
+  void _onDragStart(DragStartDetails details) {
+    if (_isTriggered) return;
+    _slideCtrl.stop();
+  }
+
+  void _onDragUpdate(DragUpdateDetails details, double maxDragOffset) {
+    if (_isTriggered) return;
+    final newOffset = (_dragOffset + details.delta.dx).clamp(0.0, maxDragOffset);
+    setState(() {
+      _dragOffset = newOffset;
+    });
+    if (newOffset >= maxDragOffset) {
+      _animateToEndAndTrigger(maxDragOffset);
+    }
+  }
+
+  void _onDragEnd(DragEndDetails details, double maxDragOffset) {
+    if (_isTriggered) return;
+    final progress = maxDragOffset > 0 ? (_dragOffset / maxDragOffset) : 0.0;
+    final velocity = details.primaryVelocity ?? 0.0;
+
+    if ((progress >= 0.55 || velocity > 250) && velocity >= -150) {
+      _animateToEndAndTrigger(maxDragOffset);
+    } else {
+      _animateToStart();
+    }
   }
 
   @override
@@ -609,90 +657,130 @@ class _BottomActionTrackState extends State<_BottomActionTrack>
     const trackHeight = 60.0;
     const buttonHeight = 48.0;
 
-    return Container(
-      height: trackHeight,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: const Color(0xFF0F0F12),
-        borderRadius: BorderRadius.circular(trackHeight / 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
+    final textScale = MediaQuery.textScalerOf(context);
+    final textPainter = TextPainter(
+      text: const TextSpan(
+        text: 'Get Started',
+        style: TextStyle(
+          fontFamily: 'SFPro',
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+          letterSpacing: -0.2,
+        ),
       ),
-      child: Stack(
-        alignment: Alignment.centerLeft,
-        children: [
-          // Right-hand Chevrons > > > >
-          Positioned(
-            right: 28,
-            child: AnimatedBuilder(
-              animation: _shimmerCtrl,
-              builder: (context, _) {
-                final t = _shimmerCtrl.value;
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(4, (index) {
-                    // Staggered chevron pulse
-                    final wave = math.sin((t * 2 * math.pi) - (index * 0.6));
-                    final opacity = (0.25 + 0.45 * (wave + 1) / 2).clamp(0.2, 0.85);
+      textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
+      textScaler: textScale,
+    )..layout();
+    final buttonWidth = textPainter.width + 52.0;
 
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Icon(
-                        Icons.chevron_right,
-                        color: Colors.white.withValues(alpha: opacity),
-                        size: 20,
-                      ),
-                    );
-                  }),
-                );
-              },
-            ),
-          ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final trackWidth = constraints.maxWidth;
+        final maxDragOffset =
+            (trackWidth - buttonWidth - 12.0).clamp(0.0, trackWidth);
+        final dragProgress =
+            maxDragOffset > 0 ? (_dragOffset / maxDragOffset).clamp(0.0, 1.0) : 0.0;
+        final chevronFade = (1.0 - (dragProgress * 1.6)).clamp(0.0, 1.0);
 
-          // Left-hand Blue "Get Started" Pill Button
-          Positioned(
-            left: 6 + widget.dragOffset,
-            child: GestureDetector(
-              onTap: widget.onTriggered,
-              onHorizontalDragUpdate: (details) =>
-                  widget.onDragUpdate(details.delta.dx),
-              onHorizontalDragEnd: (_) => widget.onDragEnd(),
-              child: Container(
-                height: buttonHeight,
-                padding: const EdgeInsets.symmetric(horizontal: 26),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E60FF),
-                  borderRadius: BorderRadius.circular(buttonHeight / 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF1E60FF).withValues(alpha: 0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _animateToEndAndTrigger(maxDragOffset),
+          onHorizontalDragStart: _onDragStart,
+          onHorizontalDragUpdate: (details) =>
+              _onDragUpdate(details, maxDragOffset),
+          onHorizontalDragEnd: (details) =>
+              _onDragEnd(details, maxDragOffset),
+          child: Container(
+            height: trackHeight,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F0F12),
+              borderRadius: BorderRadius.circular(trackHeight / 2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.15),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
                 ),
-                child: const Center(
-                  child: Text(
-                    'Get Started',
-                    style: TextStyle(
-                      fontFamily: 'SFPro',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: -0.2,
+              ],
+            ),
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                // Right-hand Chevrons > > > >
+                Positioned(
+                  right: 28,
+                  child: AnimatedBuilder(
+                    animation: _shimmerCtrl,
+                    builder: (context, _) {
+                      if (chevronFade <= 0.0) return const SizedBox.shrink();
+                      final t = _shimmerCtrl.value;
+                      return Opacity(
+                        opacity: chevronFade,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(4, (index) {
+                            // Staggered chevron pulse
+                            final wave =
+                                math.sin((t * 2 * math.pi) - (index * 0.6));
+                            final opacity =
+                                (0.25 + 0.45 * (wave + 1) / 2).clamp(0.2, 0.85);
+
+                            return Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 5),
+                              child: Icon(
+                                Icons.chevron_right,
+                                color: Colors.white.withValues(alpha: opacity),
+                                size: 20,
+                              ),
+                            );
+                          }),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                // Blue "Get Started" Pill Button
+                Positioned(
+                  left: 6.0 + _dragOffset,
+                  child: Container(
+                    height: buttonHeight,
+                    width: buttonWidth,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E60FF),
+                      borderRadius: BorderRadius.circular(buttonHeight / 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF1E60FF).withValues(alpha: 0.4),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Get Started',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontFamily: 'SFPro',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

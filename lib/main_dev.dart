@@ -6,16 +6,21 @@ import 'app/app.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inject via: flutter run --dart-define=SUPABASE_URL=https://...
-  // --dart-define=SUPABASE_ANON_KEY=eyJ...
-  const supabaseUrl = String.fromEnvironment(
-    'SUPABASE_URL',
-    defaultValue: 'https://placeholder.supabase.co',
-  );
-  const supabaseAnonKey = String.fromEnvironment(
-    'SUPABASE_ANON_KEY',
-    defaultValue: 'placeholder-anon-key',
-  );
+  const envUrl = String.fromEnvironment('NEXT_PUBLIC_SUPABASE_URL');
+  const fallbackUrl = String.fromEnvironment('SUPABASE_URL');
+  final supabaseUrl = envUrl.isNotEmpty
+      ? envUrl
+      : (fallbackUrl.isNotEmpty
+          ? fallbackUrl
+          : 'https://pnujfcmabqngywaaxpeq.supabase.co');
+
+  const envKey = String.fromEnvironment('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+  const fallbackKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  final supabaseAnonKey = envKey.isNotEmpty
+      ? envKey
+      : (fallbackKey.isNotEmpty
+          ? fallbackKey
+          : 'sb_publishable_iegk0Ql25jCEM5ZwCrDZWQ_ou6Bk1ZF');
 
   await Supabase.initialize(
     url: supabaseUrl,
