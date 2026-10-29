@@ -23,9 +23,19 @@ class AllServicesScreen extends ConsumerStatefulWidget {
 class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   late String _selectedCategory;
-  String _selectedFilter = 'All';
+  String _selectedSort = 'recommended';
+  String _selectedRating = 'all';
+  String _selectedPrice = 'all';
+  bool _isExpressOnly = false;
   String _searchQuery = '';
   final Set<String> _bookmarkedIds = {'switch_socket', 'car_wash_wax', 'ac_service'};
+
+  bool get _hasActiveFilters =>
+      _selectedCategory != 'all' ||
+      _selectedSort != 'recommended' ||
+      _selectedRating != 'all' ||
+      _selectedPrice != 'all' ||
+      _isExpressOnly;
 
   @override
   void initState() {
@@ -87,7 +97,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0),
+                    color: const Color(0xFFE5E7EB),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -117,7 +127,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                             fontFamily: 'SFPro',
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
+                            color: Color(0xFF111827),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -135,7 +145,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                                 fontFamily: 'SFPro',
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF64748B),
+                                color: Color(0xFF6B7280),
                               ),
                             ),
                           ],
@@ -152,7 +162,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                           fontFamily: 'SFPro',
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF3730A3),
+                          color: Color(0xFF0256F7),
                         ),
                       ),
                       Text(
@@ -160,7 +170,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                         style: const TextStyle(
                           fontFamily: 'SFPro',
                           fontSize: 12,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFF9CA3AF),
                           decoration: TextDecoration.lineThrough,
                         ),
                       ),
@@ -169,7 +179,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              const Divider(height: 1, color: Color(0xFFF3F4F6)),
               const SizedBox(height: 14),
 
               // Delivery Address Card
@@ -179,22 +189,22 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                   fontFamily: 'SFPro',
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1E293B),
+                  color: Color(0xFF111827),
                 ),
               ),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  color: const Color(0xFFF5F2EC),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
                 ),
                 child: Row(
                   children: [
                     const Icon(
                       Icons.location_on,
-                      color: Color(0xFF4F46E5),
+                      color: Color(0xFF0256F7),
                       size: 20,
                     ),
                     const SizedBox(width: 10),
@@ -208,7 +218,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                               fontFamily: 'SFPro',
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
+                              color: Color(0xFF111827),
                             ),
                           ),
                           Text(
@@ -218,7 +228,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                             style: const TextStyle(
                               fontFamily: 'SFPro',
                               fontSize: 11,
-                              color: Color(0xFF64748B),
+                              color: Color(0xFF6B7280),
                             ),
                           ),
                         ],
@@ -235,7 +245,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                           fontFamily: 'SFPro',
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF4F46E5),
+                          color: Color(0xFF0256F7),
                         ),
                       ),
                     ),
@@ -251,7 +261,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                   fontFamily: 'SFPro',
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1E293B),
+                  color: Color(0xFF111827),
                 ),
               ),
               const SizedBox(height: 8),
@@ -299,7 +309,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                             ),
                           ],
                         ),
-                        backgroundColor: const Color(0xFF1E293B),
+                        backgroundColor: const Color(0xFF111827),
                         behavior: SnackBarBehavior.floating,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -308,7 +318,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3730A3),
+                    backgroundColor: const Color(0xFF0256F7),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -353,8 +363,8 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF3730A3),
-                    side: const BorderSide(color: Color(0xFFC7D2FE)),
+                    foregroundColor: const Color(0xFF0256F7),
+                    side: const BorderSide(color: Color(0xFFE5E7EB)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -375,12 +385,12 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFFEEF2FF) : const Color(0xFFF8FAFC),
+            color: isSelected ? const Color(0xFFEFF6FF) : const Color(0xFFF5F2EC),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: isSelected
-                  ? const Color(0xFF4F46E5)
-                  : const Color(0xFFE2E8F0),
+                  ? const Color(0xFF0256F7)
+                  : const Color(0xFFE5E7EB),
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -392,8 +402,8 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               color: isSelected
-                  ? const Color(0xFF4F46E5)
-                  : const Color(0xFF475569),
+                  ? const Color(0xFF0256F7)
+                  : const Color(0xFF6B7280),
             ),
           ),
         ),
@@ -405,7 +415,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
   Widget build(BuildContext context) {
     final activeLocation = ref.watch(selectedLocationProvider);
 
-    // Filter services based on category, search query, and secondary filters
+    // Filter services based on category, search query, and filters
     List<ServiceItemModel> filtered = ServicesCatalog.allServices.where((s) {
       if (_searchQuery.isNotEmpty) {
         final matchesQuery = s.title.toLowerCase().contains(_searchQuery) ||
@@ -418,296 +428,334 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
         if (s.categoryId != _selectedCategory) return false;
       }
 
-      if (_selectedFilter == 'Top Rated ⭐') {
+      // Rating filter
+      if (_selectedRating == '4_8') {
         if (s.rating < 4.8) return false;
-      } else if (_selectedFilter == 'Under ₹299') {
+      } else if (_selectedRating == '4_5') {
+        if (s.rating < 4.5) return false;
+      }
+
+      // Price filter
+      if (_selectedPrice == 'under_299') {
         if (s.price > 299) return false;
+      } else if (_selectedPrice == '299_499') {
+        if (s.price < 299 || s.price > 499) return false;
+      } else if (_selectedPrice == '500_plus') {
+        if (s.price < 500) return false;
+      }
+
+      // Express 30m filter
+      if (_isExpressOnly) {
+        final isExpress = s.categoryId == 'electrician' ||
+            s.categoryId == 'plumbing' ||
+            s.price <= 349;
+        if (!isExpress) return false;
       }
 
       return true;
     }).toList();
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFFBFBFB),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(10),
+    // Sorting
+    if (_selectedSort == 'rating_high') {
+      filtered.sort((a, b) => b.rating.compareTo(a.rating));
+    } else if (_selectedSort == 'price_low') {
+      filtered.sort((a, b) => a.price.compareTo(b.price));
+    } else if (_selectedSort == 'price_high') {
+      filtered.sort((a, b) => b.price.compareTo(a.price));
+    }
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F2EC),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFFF5F2EC),
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          leading: IconButton(
+            icon: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 16,
+                color: Color(0xFF111827),
+              ),
             ),
-            child: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 16,
-              color: Color(0xFF0F172A),
-            ),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Text(
-                  'All Services',
-                  style: TextStyle(
-                    fontFamily: 'SFPro',
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
-                  ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'All Services',
+                style: TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF111827),
+                  letterSpacing: -0.3,
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEEF2FF),
-                    borderRadius: BorderRadius.circular(10),
+              ),
+              const SizedBox(height: 1),
+              Row(
+                children: [
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEFF6FF),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.location_on,
+                        color: Color(0xFF0256F7),
+                        size: 10,
+                      ),
+                    ),
                   ),
-                  child: Text(
-                    '${filtered.length}',
+                  const SizedBox(width: 4),
+                  Text(
+                    activeLocation.shortName.isNotEmpty
+                        ? activeLocation.shortName
+                        : 'Delivering to Surat',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: 'SFPro',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF3730A3),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF6B7280),
                     ),
                   ),
-                ),
-              ],
-            ),
-            Text(
-              activeLocation.shortName.isNotEmpty
-                  ? activeLocation.shortName
-                  : 'Delivering to Surat',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: 'SFPro',
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF64748B),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(color: const Color(0xFFE2E8F0), height: 1),
-        ),
-      ),
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // ── 1. Search Bar ──────────────────────────────────────────────
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                child: Container(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xFFE2E8F0),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 14),
-                      const Icon(
-                        Icons.search,
-                        color: Color(0xFF334155),
-                        size: 22,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: _searchCtrl,
-                          style: const TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF0F172A),
-                          ),
-                          decoration: const InputDecoration(
-                            hintText: 'Search all 36+ services, repairs, cleaning...',
-                            hintStyle: TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                              color: Color(0xFF94A3B8),
-                            ),
-                            filled: false,
-                            fillColor: Colors.transparent,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            isDense: true,
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                      ),
-                      if (_searchQuery.isNotEmpty)
-                        GestureDetector(
-                          onTap: () => _searchCtrl.clear(),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Icon(
-                              Icons.cancel,
-                              color: Color(0xFF94A3B8),
-                              size: 18,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // ── 2. Horizontal Category Tabs ────────────────────────────────
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      // All Tab
-                      _buildCategoryTab(
-                        id: 'all',
-                        label: 'All (${ServicesCatalog.allServices.length})',
-                        icon: Icons.all_inclusive_rounded,
-                      ),
-                      ...ServicesCatalog.categories
-                          .where((c) => c.id != 'more')
-                          .map((c) {
-                        final count = ServicesCatalog.allServices
-                            .where((s) => s.categoryId == c.id)
-                            .length;
-                        return _buildCategoryTab(
-                          id: c.id,
-                          label: '${c.name} ($count)',
-                          icon: c.icon,
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // ── 3. Filter Chips Row ────────────────────────────────────────
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _buildFilterChip('All'),
-                      _buildFilterChip('Top Rated ⭐'),
-                      _buildFilterChip('Under ₹299'),
-                      _buildFilterChip('Express 30m ⚡'),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // ── 4. Section Banner ──────────────────────────────────────────
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      _selectedCategory == 'all'
-                          ? 'Showing All Available Services'
-                          : '${_getCategoryName(_selectedCategory)} Services',
-                      style: const TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
-                      ),
-                    ),
-                    Row(
-                      children: const [
-                        Icon(Icons.shield_outlined, size: 14, color: Color(0xFF059669)),
-                        SizedBox(width: 4),
-                        Text(
-                          'Certified Pros',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF059669),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // ── 5. Services 2-Column Grid ──────────────────────────────────
-            if (filtered.isEmpty)
+        body: SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              // ── 1. Search Bar ──────────────────────────────────────────────
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 60),
-                  child: Center(
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.search_off_rounded,
-                          size: 50,
-                          color: Color(0xFF94A3B8),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: Container(
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: const Color(0xFFE5E7EB),
+                        width: 1.0,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.03),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'No services found for "$_searchQuery"',
-                          style: const TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 14),
+                        const Icon(
+                          Icons.search,
+                          color: Color(0xFF6B7280),
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextField(
+                            controller: _searchCtrl,
+                            style: const TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF111827),
+                            ),
+                            decoration: const InputDecoration(
+                              hintText: 'Search all 36+ services, repairs, cleaning...',
+                              hintStyle: TextStyle(
+                                fontFamily: 'SFPro',
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: Color(0xFF9CA3AF),
+                              ),
+                              filled: false,
+                              fillColor: Colors.transparent,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              isDense: true,
+                              contentPadding: EdgeInsets.zero,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        TextButton(
-                          onPressed: () {
-                            _searchCtrl.clear();
-                            setState(() {
-                              _selectedCategory = 'all';
-                              _selectedFilter = 'All';
-                            });
-                          },
-                          child: const Text('Show All 36 Services'),
-                        ),
+                        if (_searchQuery.isNotEmpty)
+                          GestureDetector(
+                            onTap: () => _searchCtrl.clear(),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 12),
+                              child: Icon(
+                                Icons.cancel,
+                                color: Color(0xFF9CA3AF),
+                                size: 18,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
                 ),
-              )
+              ),
+
+              // ── 2. Filter Menu Pills Row ──────────────────────────────────
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        // Service / Category Menu Pill
+                        _buildServiceMenuPill(),
+                        const SizedBox(width: 8),
+
+                        // Sort By Menu Pill
+                        _buildSortMenuPill(),
+                        const SizedBox(width: 8),
+
+                        // Rating Menu Pill
+                        _buildRatingMenuPill(),
+                        const SizedBox(width: 8),
+
+                        // Price Menu Pill
+                        _buildPriceMenuPill(),
+                        const SizedBox(width: 8),
+
+                        // Express 30m Toggle Pill
+                        _buildExpressPill(),
+
+                        // Reset Filters Pill
+                        if (_hasActiveFilters) ...[
+                          const SizedBox(width: 8),
+                          _buildResetFiltersPill(),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── 3. Section Banner ──────────────────────────────────────────
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _selectedCategory == 'all'
+                              ? 'All Services (${filtered.length})'
+                              : '${_getCategoryName(_selectedCategory)} Services (${filtered.length})',
+                          style: const TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF111827),
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ),
+                      Row(
+                        children: const [
+                          Icon(Icons.verified_rounded, size: 14, color: Color(0xFF059669)),
+                          SizedBox(width: 4),
+                          Text(
+                            'Certified Pros',
+                            style: TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF059669),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // ── 4. Services 2-Column Grid ──────────────────────────────────
+              if (filtered.isEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 60),
+                    child: Center(
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.search_off_rounded,
+                            size: 48,
+                            color: Color(0xFF9CA3AF),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _searchQuery.isNotEmpty
+                                ? 'No services found for "$_searchQuery"'
+                                : 'No services match the selected filters',
+                            style: const TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF6B7280),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          TextButton(
+                            onPressed: () {
+                              _searchCtrl.clear();
+                              setState(() {
+                                _selectedCategory = 'all';
+                                _selectedSort = 'recommended';
+                                _selectedRating = 'all';
+                                _selectedPrice = 'all';
+                                _isExpressOnly = false;
+                              });
+                            },
+                            child: const Text(
+                              'Show All 36 Services',
+                              style: TextStyle(
+                                fontFamily: 'SFPro',
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0256F7),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
@@ -716,7 +764,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                     crossAxisCount: 2,
                     mainAxisSpacing: 14,
                     crossAxisSpacing: 14,
-                    childAspectRatio: 0.70,
+                    childAspectRatio: 0.77,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
@@ -730,62 +778,398 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 
   String _getCategoryName(String id) {
+    if (id == 'all') return 'All Services';
     final cat = ServicesCatalog.categories.firstWhere(
       (c) => c.id == id,
-      orElse: () => ServicesCatalog.categories.first,
+      orElse: () => const CategoryModel(
+        id: 'all',
+        name: 'All Services',
+        shortName: 'All',
+        icon: Icons.all_inclusive_rounded,
+      ),
     );
     return cat.name;
   }
 
-  Widget _buildCategoryTab({
-    required String id,
-    required String label,
-    required IconData icon,
-  }) {
-    final isSelected = _selectedCategory == id;
+  IconData _getCategoryIcon(String id) {
+    if (id == 'all') return Icons.handyman_rounded;
+    final cat = ServicesCatalog.categories.firstWhere(
+      (c) => c.id == id,
+      orElse: () => const CategoryModel(
+        id: 'all',
+        name: 'All Services',
+        shortName: 'All',
+        icon: Icons.all_inclusive_rounded,
+      ),
+    );
+    return cat.icon;
+  }
 
+  // ── Service / Category Menu Pill ──────────────────────────────
+  Widget _buildServiceMenuPill() {
+    final isSelected = _selectedCategory != 'all';
+    final categoryName = _selectedCategory == 'all'
+        ? 'All Services'
+        : _getCategoryName(_selectedCategory);
+    final count = _selectedCategory == 'all'
+        ? ServicesCatalog.allServices.length
+        : ServicesCatalog.allServices
+            .where((s) => s.categoryId == _selectedCategory)
+            .length;
+    final icon = _selectedCategory == 'all'
+        ? Icons.tune_rounded
+        : _getCategoryIcon(_selectedCategory);
+
+    return PopupMenuButton<String>(
+      tooltip: 'Select Service',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 8),
+      elevation: 6,
+      shadowColor: Colors.black.withOpacity(0.08),
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE5E7EB), width: 1),
+      ),
+      onSelected: (val) {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedCategory = val);
+      },
+      itemBuilder: (context) => <PopupMenuEntry<String>>[
+        _buildServiceMenuItem(
+          id: 'all',
+          title: 'All Services',
+          count: ServicesCatalog.allServices.length,
+          icon: Icons.all_inclusive_rounded,
+          isSelected: _selectedCategory == 'all',
+        ),
+        const PopupMenuDivider(height: 1),
+        ...ServicesCatalog.categories.where((c) => c.id != 'more').map((cat) {
+          final catCount = ServicesCatalog.allServices
+              .where((s) => s.categoryId == cat.id)
+              .length;
+          return _buildServiceMenuItem(
+            id: cat.id,
+            title: cat.name,
+            count: catCount,
+            icon: cat.icon,
+            isSelected: _selectedCategory == cat.id,
+          );
+        }),
+      ],
+      child: _buildPillContainer(
+        icon: icon,
+        label: isSelected ? '$categoryName ($count)' : 'Service: All ($count)',
+        isActive: isSelected,
+        hasDropdown: true,
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _buildServiceMenuItem({
+    required String id,
+    required String title,
+    required int count,
+    required IconData icon,
+    required bool isSelected,
+  }) {
+    return PopupMenuItem<String>(
+      value: id,
+      height: 44,
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? const Color(0xFFEFF6FF)
+                  : const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              icon,
+              size: 16,
+              color: isSelected
+                  ? const Color(0xFF0256F7)
+                  : const Color(0xFF6B7280),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected
+                    ? const Color(0xFF0256F7)
+                    : const Color(0xFF111827),
+              ),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? const Color(0xFF0256F7)
+                  : const Color(0xFFF3F4F6),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '$count',
+              style: TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: isSelected ? Colors.white : const Color(0xFF6B7280),
+              ),
+            ),
+          ),
+          if (isSelected) ...[
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.check_rounded,
+              size: 16,
+              color: Color(0xFF0256F7),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── Sort By Menu Pill ─────────────────────────────────────────
+  Widget _buildSortMenuPill() {
+    final isSelected = _selectedSort != 'recommended';
+    final label = switch (_selectedSort) {
+      'rating_high' => 'Rating: High to Low',
+      'price_low' => 'Price: Low to High',
+      'price_high' => 'Price: High to Low',
+      _ => 'Sort By',
+    };
+
+    return PopupMenuButton<String>(
+      tooltip: 'Sort Options',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 8),
+      elevation: 6,
+      shadowColor: Colors.black.withOpacity(0.08),
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE5E7EB), width: 1),
+      ),
+      onSelected: (val) {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedSort = val);
+      },
+      itemBuilder: (context) => <PopupMenuEntry<String>>[
+        _buildStandardMenuItem(
+          id: 'recommended',
+          title: 'Recommended / Popular',
+          icon: Icons.recommend_rounded,
+          isSelected: _selectedSort == 'recommended',
+        ),
+        _buildStandardMenuItem(
+          id: 'rating_high',
+          title: 'Rating: High to Low',
+          icon: Icons.star_rounded,
+          isSelected: _selectedSort == 'rating_high',
+        ),
+        _buildStandardMenuItem(
+          id: 'price_low',
+          title: 'Price: Low to High',
+          icon: Icons.arrow_upward_rounded,
+          isSelected: _selectedSort == 'price_low',
+        ),
+        _buildStandardMenuItem(
+          id: 'price_high',
+          title: 'Price: High to Low',
+          icon: Icons.arrow_downward_rounded,
+          isSelected: _selectedSort == 'price_high',
+        ),
+      ],
+      child: _buildPillContainer(
+        icon: Icons.swap_vert_rounded,
+        label: label,
+        isActive: isSelected,
+        hasDropdown: true,
+      ),
+    );
+  }
+
+  // ── Rating Filter Menu Pill ───────────────────────────────────
+  Widget _buildRatingMenuPill() {
+    final isSelected = _selectedRating != 'all';
+    final label = switch (_selectedRating) {
+      '4_8' => 'Top Rated (4.8+ ⭐)',
+      '4_5' => '4.5+ ⭐',
+      _ => 'Rating',
+    };
+
+    return PopupMenuButton<String>(
+      tooltip: 'Filter by Rating',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 8),
+      elevation: 6,
+      shadowColor: Colors.black.withOpacity(0.08),
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE5E7EB), width: 1),
+      ),
+      onSelected: (val) {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedRating = val);
+      },
+      itemBuilder: (context) => <PopupMenuEntry<String>>[
+        _buildStandardMenuItem(
+          id: 'all',
+          title: 'All Ratings',
+          icon: Icons.star_border_rounded,
+          isSelected: _selectedRating == 'all',
+        ),
+        _buildStandardMenuItem(
+          id: '4_8',
+          title: 'Top Rated ⭐ (4.8 & above)',
+          icon: Icons.star_rounded,
+          isSelected: _selectedRating == '4_8',
+        ),
+        _buildStandardMenuItem(
+          id: '4_5',
+          title: 'Highly Rated (4.5 & above)',
+          icon: Icons.star_half_rounded,
+          isSelected: _selectedRating == '4_5',
+        ),
+      ],
+      child: _buildPillContainer(
+        icon: Icons.star_rounded,
+        label: label,
+        isActive: isSelected,
+        hasDropdown: true,
+      ),
+    );
+  }
+
+  // ── Price Filter Menu Pill ────────────────────────────────────
+  Widget _buildPriceMenuPill() {
+    final isSelected = _selectedPrice != 'all';
+    final label = switch (_selectedPrice) {
+      'under_299' => 'Under ₹299',
+      '299_499' => '₹299 - ₹499',
+      '500_plus' => '₹500 & Above',
+      _ => 'Price',
+    };
+
+    return PopupMenuButton<String>(
+      tooltip: 'Filter by Price',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 8),
+      elevation: 6,
+      shadowColor: Colors.black.withOpacity(0.08),
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE5E7EB), width: 1),
+      ),
+      onSelected: (val) {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedPrice = val);
+      },
+      itemBuilder: (context) => <PopupMenuEntry<String>>[
+        _buildStandardMenuItem(
+          id: 'all',
+          title: 'All Prices',
+          icon: Icons.payments_outlined,
+          isSelected: _selectedPrice == 'all',
+        ),
+        _buildStandardMenuItem(
+          id: 'under_299',
+          title: 'Budget: Under ₹299',
+          icon: Icons.savings_outlined,
+          isSelected: _selectedPrice == 'under_299',
+        ),
+        _buildStandardMenuItem(
+          id: '299_499',
+          title: 'Standard: ₹299 - ₹499',
+          icon: Icons.sell_outlined,
+          isSelected: _selectedPrice == '299_499',
+        ),
+        _buildStandardMenuItem(
+          id: '500_plus',
+          title: 'Premium: ₹500 & Above',
+          icon: Icons.diamond_outlined,
+          isSelected: _selectedPrice == '500_plus',
+        ),
+      ],
+      child: _buildPillContainer(
+        icon: Icons.currency_rupee_rounded,
+        label: label,
+        isActive: isSelected,
+        hasDropdown: true,
+      ),
+    );
+  }
+
+  // ── Express 30m Toggle Pill ───────────────────────────────────
+  Widget _buildExpressPill() {
     return GestureDetector(
       onTap: () {
         HapticFeedback.selectionClick();
-        setState(() => _selectedCategory = id);
+        setState(() => _isExpressOnly = !_isExpressOnly);
+      },
+      child: _buildPillContainer(
+        icon: Icons.bolt_rounded,
+        label: 'Express 30m',
+        isActive: _isExpressOnly,
+        hasDropdown: false,
+      ),
+    );
+  }
+
+  // ── Reset Filters Pill ────────────────────────────────────────
+  Widget _buildResetFiltersPill() {
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        setState(() {
+          _selectedCategory = 'all';
+          _selectedSort = 'recommended';
+          _selectedRating = 'all';
+          _selectedPrice = 'all';
+          _isExpressOnly = false;
+        });
       },
       child: Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7.5),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF3730A3) : Colors.white,
+          color: const Color(0xFFFEF2F2),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF3730A3) : const Color(0xFFE2E8F0),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.02),
-              blurRadius: 4,
-              offset: const Offset(0, 1),
-            ),
-          ],
+          border: Border.all(color: const Color(0xFFFECACA), width: 1.0),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 15,
-              color: isSelected ? Colors.white : const Color(0xFF4F46E5),
-            ),
-            const SizedBox(width: 6),
+          children: const [
+            Icon(Icons.close_rounded, size: 14, color: Color(0xFFDC2626)),
+            SizedBox(width: 4),
             Text(
-              label,
+              'Reset',
               style: TextStyle(
                 fontFamily: 'SFPro',
                 fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? Colors.white : const Color(0xFF1E293B),
+                fontWeight: FontWeight.w700,
+                color: Color(0xFFDC2626),
               ),
             ),
           ],
@@ -794,33 +1178,113 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
     );
   }
 
-  Widget _buildFilterChip(String label) {
-    final isSelected = _selectedFilter == label;
+  PopupMenuItem<String> _buildStandardMenuItem({
+    required String id,
+    required String title,
+    required IconData icon,
+    required bool isSelected,
+  }) {
+    return PopupMenuItem<String>(
+      value: id,
+      height: 44,
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? const Color(0xFFEFF6FF)
+                  : const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              icon,
+              size: 16,
+              color: isSelected
+                  ? const Color(0xFF0256F7)
+                  : const Color(0xFF6B7280),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected
+                    ? const Color(0xFF0256F7)
+                    : const Color(0xFF111827),
+              ),
+            ),
+          ),
+          if (isSelected)
+            const Icon(
+              Icons.check_rounded,
+              size: 16,
+              color: Color(0xFF0256F7),
+            ),
+        ],
+      ),
+    );
+  }
 
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        setState(() => _selectedFilter = label);
-      },
-      child: Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF0F172A) : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF0F172A) : const Color(0xFFE2E8F0),
-          ),
+  Widget _buildPillContainer({
+    required IconData icon,
+    required String label,
+    required bool isActive,
+    required bool hasDropdown,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7.5),
+      decoration: BoxDecoration(
+        color: isActive ? const Color(0xFF0256F7) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isActive ? const Color(0xFF0256F7) : const Color(0xFFE5E7EB),
+          width: 1.0,
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'SFPro',
-            fontSize: 11.5,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.white : const Color(0xFF475569),
+        boxShadow: [
+          BoxShadow(
+            color: isActive
+                ? const Color(0xFF0256F7).withOpacity(0.20)
+                : Colors.black.withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
-        ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            size: 14,
+            color: isActive ? Colors.white : const Color(0xFF0256F7),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'SFPro',
+              fontSize: 12,
+              fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+              color: isActive ? Colors.white : const Color(0xFF111827),
+            ),
+          ),
+          if (hasDropdown) ...[
+            const SizedBox(width: 4),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 16,
+              color: isActive
+                  ? Colors.white.withOpacity(0.9)
+                  : const Color(0xFF6B7280),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -831,13 +1295,13 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -849,20 +1313,20 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
             children: [
               ClipRRect(
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(18),
+                  top: Radius.circular(19),
                 ),
                 child: Image.network(
                   item.imageUrl,
-                  height: 120,
+                  height: 110,
                   width: double.infinity,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
-                    height: 120,
-                    color: const Color(0xFFEEF2FF),
+                    height: 110,
+                    color: const Color(0xFFEFF6FF),
                     child: const Center(
                       child: Icon(
                         Icons.handyman_rounded,
-                        color: Color(0xFF4F46E5),
+                        color: Color(0xFF0256F7),
                         size: 32,
                       ),
                     ),
@@ -883,7 +1347,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.12),
+                        color: Colors.black.withOpacity(0.10),
                         blurRadius: 4,
                       ),
                     ],
@@ -903,7 +1367,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                           fontFamily: 'SFPro',
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
+                          color: Color(0xFF111827),
                         ),
                       ),
                     ],
@@ -911,160 +1375,82 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                 ),
               ),
               // Top-Right Favorite Heart
-              Positioned(
-                top: 8,
-                right: 8,
-                child: GestureDetector(
-                  onTap: () => _toggleBookmark(item.id),
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.95),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.10),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      isBookmarked
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      size: 15,
-                      color: isBookmarked
-                          ? const Color(0xFFEF4444)
-                          : const Color(0xFF64748B),
-                    ),
-                  ),
-                ),
-              ),
+              
             ],
           ),
 
-          // Card Body
+          // Card Body: Title, Subtitle, and Book Button
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 6 ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Category tag pill
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            item.categoryName.toUpperCase(),
-                            style: const TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 8.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF3730A3),
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Text(
-                        item.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 10.5,
-                          height: 1.2,
-                          fontWeight: FontWeight.w400,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF111827),
+                      letterSpacing: -0.2,
+                    ),
                   ),
-
-                  // Bottom Action: Price & Book -> Button
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '₹${item.price}',
-                            style: const TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                          Text(
-                            '₹${item.originalPrice}',
-                            style: const TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 10,
-                              color: Color(0xFF94A3B8),
-                              decoration: TextDecoration.lineThrough,
-                            ),
+                  const SizedBox(height: 2),
+                  Text(
+                    item.subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 10.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w400,
+                      color: Color(0xFF6B7280),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: () => _openBookingSheet(item),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0256F7), // Brand Blue matching Home Screen
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF0256F7).withOpacity(0.24),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
-                      GestureDetector(
-                        onTap: () => _openBookingSheet(item),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 6.5,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: const [
+                          Text(
+                            'Book',
+                            style: TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF3730A3),
-                            borderRadius: BorderRadius.circular(10),
+                          SizedBox(width: 4),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 13,
+                            color: Colors.white,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: const [
-                              Text(
-                                'Book',
-                                style: TextStyle(
-                                  fontFamily: 'SFPro',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              SizedBox(width: 3),
-                              Icon(
-                                Icons.arrow_forward_rounded,
-                                size: 12,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),

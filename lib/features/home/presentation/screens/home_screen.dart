@@ -138,10 +138,16 @@ class _TopHeader extends ConsumerWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const Icon(
-                  Icons.notifications_none_outlined,
-                  size: 22,
-                  color: Color(0xFF111827),
+                Image.asset(
+                  'assets/icons/notification.png',
+                  width: 20,
+                  height: 20,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.notifications_none_rounded,
+                    size: 18,
+                    color: Color(0xFF111827),
+                  ),
                 ),
                 // Blue badge indicator when unread notifications exist
                 if (unreadCount > 0)
@@ -726,14 +732,24 @@ class _NearbyProvidersSection extends ConsumerWidget {
             ),
             GestureDetector(
               onTap: () => context.push(Routes.explore),
-              child: const Text(
-                'View All  >',
-                style: TextStyle(
-                  fontFamily: 'SFPro',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF6B7280),
-                ),
+              child: const Row(
+                children: [
+                  Text(
+                    'View All',
+                    style: TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF6B7280),
+                    ),
+                  ),
+                  SizedBox(width: 4),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 11,
+                    color: Color(0xFF64748B),
+                  ),
+                ],
               ),
             ),
           ],
