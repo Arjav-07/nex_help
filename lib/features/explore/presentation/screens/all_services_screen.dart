@@ -510,39 +510,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                 ),
               ),
               const SizedBox(height: 1),
-              Row(
-                children: [
-                  Container(
-                    width: 14,
-                    height: 14,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFEFF6FF),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.location_on,
-                        color: Color(0xFF0256F7),
-                        size: 10,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    activeLocation.shortName.isNotEmpty
-                        ? activeLocation.shortName
-                        : 'Delivering to Surat',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'SFPro',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF6B7280),
-                    ),
-                  ),
-                ],
-              ),
+              
             ],
           ),
         ),
@@ -685,21 +653,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                           ),
                         ),
                       ),
-                      Row(
-                        children: const [
-                          Icon(Icons.verified_rounded, size: 14, color: Color(0xFF059669)),
-                          SizedBox(width: 4),
-                          Text(
-                            'Certified Pros',
-                            style: TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF059669),
-                            ),
-                          ),
-                        ],
-                      ),
+                      
                     ],
                   ),
                 ),

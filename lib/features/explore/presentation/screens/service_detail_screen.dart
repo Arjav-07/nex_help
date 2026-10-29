@@ -25,7 +25,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   late ServiceItemModel _service;
 
   // Royal blue theme color matching user mockups
-  static const Color _kBrandBlue = Color(0xFF2526D9);
+  static const Color _kBrandBlue = Color(0xFF0256F7);
   static const Color _kTextDark = Color(0xFF111827);
   static const Color _kTextMuted = Color(0xFF6B7280);
   static const Color _kBorderLight = Color(0xFFE5E7EB);
@@ -427,7 +427,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     final s = _service;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFF5F2EC),
       body: SafeArea(
         child: Column(
           children: [
@@ -479,10 +479,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFF3F4F6), width: 1),
-        ),
+        color: Color(0xFFF5F2EC),
       ),
       child: Row(
         children: [
@@ -870,7 +867,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: const Color(0xFFF2F3FF),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFF1F5F9), width: 1),
       ),
@@ -1566,22 +1563,25 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             children: [
               // View Profile Button
               Expanded(
-                child: OutlinedButton(
-                  onPressed: () => _showProviderProfile(p),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 9.5),
-                    side: const BorderSide(color: _kBorderLight),
-                    shape: RoundedRectangleBorder(
+                child: GestureDetector(
+                  onTap: () => _showProviderProfile(p),
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: _kBorderLight, width: 1),
                     ),
-                  ),
-                  child: const Text(
-                    'View Profile',
-                    style: TextStyle(
-                      fontFamily: 'SFPro',
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: _kTextDark,
+                    child: const Text(
+                      'View Profile',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: _kTextDark,
+                      ),
                     ),
                   ),
                 ),
@@ -1592,19 +1592,19 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               // Phone Call Icon Button
               GestureDetector(
                 onTap: () => _showCallSheet(p),
+                behavior: HitTestBehavior.opaque,
                 child: Container(
                   width: 42,
-                  height: 40,
+                  height: 38,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: _kBadgeBg,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.phone_rounded,
-                      color: _kBrandBlue,
-                      size: 18,
-                    ),
+                  child: const Icon(
+                    Icons.phone_rounded,
+                    color: _kBrandBlue,
+                    size: 17,
                   ),
                 ),
               ),
@@ -1613,23 +1613,24 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
               // Request Service Button
               Expanded(
-                child: ElevatedButton(
-                  onPressed: () => _bookService(p.name),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _kBrandBlue,
-                    padding: const EdgeInsets.symmetric(vertical: 9.5),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
+                child: GestureDetector(
+                  onTap: () => _bookService(p.name),
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _kBrandBlue,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                  ),
-                  child: const Text(
-                    'Request Service',
-                    style: TextStyle(
-                      fontFamily: 'SFPro',
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                    child: const Text(
+                      'Request Service',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
