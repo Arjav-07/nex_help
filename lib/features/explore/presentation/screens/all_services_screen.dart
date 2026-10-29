@@ -1292,19 +1292,22 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
   Widget _buildServiceCard(ServiceItemModel item) {
     final isBookmarked = _bookmarkedIds.contains(item.id);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+    return GestureDetector(
+      onTap: () => context.push(Routes.serviceDetail, extra: item),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1413,7 +1416,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                   ),
                   const SizedBox(height: 12),
                   GestureDetector(
-                    onTap: () => _openBookingSheet(item),
+                    onTap: () => context.push(Routes.serviceDetail, extra: item),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -1458,6 +1461,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 }

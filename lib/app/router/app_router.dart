@@ -13,6 +13,8 @@ import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/explore/presentation/screens/explore_screen.dart';
 import '../../features/explore/presentation/screens/all_services_screen.dart';
+import '../../features/explore/presentation/screens/service_detail_screen.dart';
+import '../../features/explore/models/service_models.dart';
 import '../../features/bookings/presentation/screens/bookings_screen.dart';
 import '../../features/bookings/presentation/screens/book_service_screen.dart';
 import '../../features/messages/presentation/screens/messages_screen.dart';
@@ -109,6 +111,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final cat = state.uri.queryParameters['category'];
           return AllServicesScreen(initialCategoryId: cat);
+        },
+      ),
+      GoRoute(
+        path: Routes.serviceDetail,
+        builder: (context, state) {
+          final service = state.extra as ServiceItemModel?;
+          final serviceId = state.uri.queryParameters['id'];
+          return ServiceDetailScreen(
+            service: service,
+            serviceId: serviceId,
+          );
         },
       ),
       GoRoute(
