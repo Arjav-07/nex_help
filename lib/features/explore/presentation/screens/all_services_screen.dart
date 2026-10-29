@@ -764,7 +764,7 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
                     crossAxisCount: 2,
                     mainAxisSpacing: 14,
                     crossAxisSpacing: 14,
-                    childAspectRatio: 0.77,
+                    childAspectRatio: 0.68,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
@@ -1289,16 +1289,16 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
     );
   }
 
-  Widget _buildServiceCard(ServiceItemModel item) {
-    final isBookmarked = _bookmarkedIds.contains(item.id);
+  // ── Service Card Widget (Matches User Screenshot Exactly) ──────────────────
 
+  Widget _buildServiceCard(ServiceItemModel item) {
     return GestureDetector(
       onTap: () => context.push(Routes.serviceDetail, extra: item),
       behavior: HitTestBehavior.opaque,
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
           boxShadow: [
             BoxShadow(
@@ -1308,160 +1308,171 @@ class _AllServicesScreenState extends ConsumerState<AllServicesScreen> {
             ),
           ],
         ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Top Image with Rating Badge & Favorite Heart
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(19),
-                ),
-                child: Image.network(
-                  item.imageUrl,
-                  height: 110,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    height: 110,
-                    color: const Color(0xFFEFF6FF),
-                    child: const Center(
-                      child: Icon(
-                        Icons.handyman_rounded,
-                        color: Color(0xFF0256F7),
-                        size: 32,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              // Top-Left Rating Badge Pill
-              Positioned(
-                top: 8,
-                left: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.95),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.10),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.star_rounded,
-                        size: 14,
-                        color: Color(0xFFF59E0B),
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        '${item.rating} (${item.reviews})',
-                        style: const TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF111827),
+        padding: const EdgeInsets.fromLTRB(9, 9, 9, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Inset Image with All-Around Rounded Corners & Rating Badge
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: AspectRatio(
+                    aspectRatio: 1.20,
+                    child: Image.network(
+                      item.imageUrl,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: const Color(0xFFEFF6FF),
+                        child: const Center(
+                          child: Icon(
+                            Icons.handyman_rounded,
+                            color: Color(0xFF2526D9),
+                            size: 32,
+                          ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              // Top-Right Favorite Heart
-              
-            ],
-          ),
+                // Top-Left Rating Badge Pill
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3.5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.08),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 15,
+                          color: Color(0xFFF59E0B),
+                        ),
+                        const SizedBox(width: 2.5),
+                        Text(
+                          '${item.rating}',
+                          style: const TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                        Text(
+                          ' (${item.reviews})',
+                          style: const TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF4B5563),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
 
-          // Card Body: Title, Subtitle, and Book Button
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 6 ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'SFPro',
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF111827),
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    item.subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'SFPro',
-                      fontSize: 10.5,
-                      height: 1.2,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xFF6B7280),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  GestureDetector(
-                    onTap: () => context.push(Routes.serviceDetail, extra: item),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0256F7), // Brand Blue matching Home Screen
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF0256F7).withOpacity(0.24),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Text(
-                            'Book',
-                            style: TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 13,
-                            color: Colors.white,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+            const SizedBox(height: 10),
+
+            // Title
+            Text(
+              item.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 14.5,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111827),
+                letterSpacing: -0.3,
               ),
             ),
-          ),
-        ],
+
+            const SizedBox(height: 3),
+
+            // Subtitle
+            Text(
+              item.subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 11,
+                height: 1.25,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF4B5563),
+              ),
+            ),
+
+            const Spacer(),
+
+            // Book Button
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: () => context.push(Routes.serviceDetail, extra: item),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 7.5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0256F7), // Vibrant Royal Blue matching mockup
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF0256F7).withOpacity(0.24),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Text(
+                          'Book',
+                          style: TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 13.5,
+                          color: Colors.white,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 }
