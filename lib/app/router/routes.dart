@@ -16,5 +16,6 @@ abstract final class Routes {
   static const String allServices = '/services/all';
   static const String bookService = '/book-service';
   static const String serviceDetail = '/service-detail';
+  static const String shopProfile = '/shop-profile';
   static const String chatDetail  = '/chat';
 }

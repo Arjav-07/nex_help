@@ -197,7 +197,44 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 14),
+            GestureDetector(
+              onTap: () {
+                Navigator.pop(ctx);
+                context.push(
+                  '${Routes.shopProfile}?id=voltaic_electricals&name=${Uri.encodeComponent(provider.company)}',
+                );
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _kBadgeBg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFDDE3FB)),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.storefront_rounded, size: 16, color: _kBrandBlue),
+                    SizedBox(width: 8),
+                    Text(
+                      'View Workshop & Team (6 Staff Members)',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: _kBrandBlue,
+                      ),
+                    ),
+                    SizedBox(width: 4),
+                    Icon(Icons.arrow_forward_rounded, size: 14, color: _kBrandBlue),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
@@ -1422,13 +1459,29 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      p.company,
-                      style: const TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: _kBrandBlue,
+                    GestureDetector(
+                      onTap: () => context.push(
+                        '${Routes.shopProfile}?id=voltaic_electricals&name=${Uri.encodeComponent(p.company)}',
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            p.company,
+                            style: const TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: _kBrandBlue,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 9.5,
+                            color: _kBrandBlue,
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -1561,10 +1614,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           // Action Buttons: View Profile, Call Icon Button, Request Service
           Row(
             children: [
-              // View Profile Button
+              // View Profile Button (Opens full Shop Profile with all staff)
               Expanded(
                 child: GestureDetector(
-                  onTap: () => _showProviderProfile(p),
+                  onTap: () => context.push(
+                    '${Routes.shopProfile}?id=voltaic_electricals&name=${Uri.encodeComponent(p.company)}',
+                  ),
                   behavior: HitTestBehavior.opaque,
                   child: Container(
                     height: 38,

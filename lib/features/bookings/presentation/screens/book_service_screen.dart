@@ -563,13 +563,31 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      technicianName,
-                      style: const TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: _kBrandBlue,
+                    GestureDetector(
+                      onTap: () => context.push(
+                        '${Routes.shopProfile}?id=voltaic_electricals&name=${Uri.encodeComponent("Voltaic Electricals & Engineering Hub")}',
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              technicianName,
+                              style: const TextStyle(
+                                fontFamily: 'SFPro',
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: _kBrandBlue,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 9.5,
+                            color: _kBrandBlue,
+                          ),
+                        ],
                       ),
                     ),
                   ],

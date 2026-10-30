@@ -14,6 +14,7 @@ import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/explore/presentation/screens/explore_screen.dart';
 import '../../features/explore/presentation/screens/all_services_screen.dart';
 import '../../features/explore/presentation/screens/service_detail_screen.dart';
+import '../../features/explore/presentation/screens/shop_profile_screen.dart';
 import '../../features/explore/models/service_models.dart';
 import '../../features/bookings/presentation/screens/bookings_screen.dart';
 import '../../features/bookings/presentation/screens/book_service_screen.dart';
@@ -121,6 +122,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return ServiceDetailScreen(
             service: service,
             serviceId: serviceId,
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.shopProfile,
+        builder: (context, state) {
+          final shopId = state.uri.queryParameters['id'] ?? 'voltaic_electricals';
+          final shopName = state.uri.queryParameters['name'] ?? 'Voltaic Electricals & Engineering Hub';
+          return ShopProfileScreen(
+            shopId: shopId,
+            shopName: shopName,
           );
         },
       ),
