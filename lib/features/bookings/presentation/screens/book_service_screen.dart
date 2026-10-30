@@ -11,6 +11,7 @@ class BookServiceScreen extends ConsumerStatefulWidget {
   final String? serviceTitle;
   final String? category;
   final int? price;
+  final String? technician;
 
   const BookServiceScreen({
     super.key,
@@ -18,6 +19,7 @@ class BookServiceScreen extends ConsumerStatefulWidget {
     this.serviceTitle,
     this.category,
     this.price,
+    this.technician,
   });
 
   @override
@@ -25,6 +27,14 @@ class BookServiceScreen extends ConsumerStatefulWidget {
 }
 
 class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
+  // Theme tokens matching service_detail_screen.dart exactly
+  static const Color _kBrandBlue = Color(0xFF0256F7);
+  static const Color _kTextDark = Color(0xFF111827);
+  static const Color _kTextMuted = Color(0xFF6B7280);
+  static const Color _kBorderLight = Color(0xFFE5E7EB);
+  static const Color _kBadgeBg = Color(0xFFEEF2FF);
+  static const Color _kBgColor = Color(0xFFF5F2EC);
+
   final TextEditingController _issueCtrl = TextEditingController(
     text:
         'Short circuit in main hall switchboard causing MCB to trip repeatedly since yesterday evening. Need prompt inspection and replacement.',
@@ -90,20 +100,24 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
 
   void _submitServiceRequest() {
     HapticFeedback.heavyImpact();
+    final technicianName = widget.technician ?? 'Rajesh Kumar (Voltaic Electric)';
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        backgroundColor: Colors.white,
         title: Row(
           children: const [
-            Icon(Icons.check_circle, color: Color(0xFF10B981), size: 24),
-            SizedBox(width: 8),
+            Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 26),
+            SizedBox(width: 10),
             Text(
               'Request Sent!',
               style: TextStyle(
                 fontFamily: 'SFPro',
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
+                color: _kTextDark,
               ),
             ),
           ],
@@ -111,23 +125,47 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
+          children: [
             Text(
-              'Your service request has been assigned to Rajesh Kumar (Voltaic Electric).',
-              style: TextStyle(
+              'Your service request has been assigned to $technicianName.',
+              style: const TextStyle(
                 fontFamily: 'SFPro',
                 fontSize: 14,
-                color: Color(0xFF334155),
+                color: _kTextMuted,
+                height: 1.3,
               ),
             ),
-            SizedBox(height: 12),
-            Text(
-              'Booking ID: #HM-2024-8841\nEstimated Arrival: Today ~ 11:05 AM',
-              style: TextStyle(
-                fontFamily: 'SFPro',
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF4F46E5),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: _kBadgeBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFDDE3FB)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    'Booking ID: #HM-2024-8841',
+                    style: TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: _kBrandBlue,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Estimated Arrival: Today ~ 11:05 AM (30 mins)',
+                    style: TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: _kTextDark,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -138,7 +176,14 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
               Navigator.pop(ctx);
               context.go(Routes.home);
             },
-            child: const Text('Back to Home'),
+            child: const Text(
+              'Back to Home',
+              style: TextStyle(
+                fontFamily: 'SFPro',
+                fontWeight: FontWeight.w700,
+                color: _kTextMuted,
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -146,13 +191,22 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
               context.push(Routes.chatDetail);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3730A3),
+              backgroundColor: _kBrandBlue,
               foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text('Live Chat with Rajesh'),
+            child: const Text(
+              'Live Chat with Pro',
+              style: TextStyle(
+                fontFamily: 'SFPro',
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
           ),
         ],
       ),
@@ -164,1029 +218,1196 @@ class _BookServiceScreenState extends ConsumerState<BookServiceScreen> {
     final activeLocation = ref.watch(selectedLocationProvider);
     final serviceTitle = widget.serviceTitle ?? 'Wiring Work';
     final category = widget.category ?? 'Electrician';
+    final technicianName = widget.technician ?? 'Rajesh Kumar • Voltaic Electric';
+    final price = widget.price ?? 449;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFBFB),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 16,
-              color: Color(0xFF0F172A),
-            ),
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Row(
+      backgroundColor: _kBgColor,
+      body: SafeArea(
+        child: Column(
           children: [
-            const Text(
-              'Book a Service',
-              style: TextStyle(
-                fontFamily: 'SFPro',
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEEF2FF),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Text(
-                'Step 1 of 2',
-                style: TextStyle(
-                  fontFamily: 'SFPro',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF3730A3),
+            // ── Top App Bar (matching service_detail_screen) ────────────────
+            _buildTopAppBar(context, serviceTitle, category),
+
+            // ── Scrollable Form Body ──────────────────────────────────────
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ── 1. Selected Provider & Service Card ───────────────
+                    _buildSelectedProviderCard(
+                      serviceTitle: serviceTitle,
+                      category: category,
+                      technicianName: technicianName,
+                      price: price,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // ── 2. Service Location Section ───────────────────────
+                    _buildLocationSection(activeLocation),
+
+                    const SizedBox(height: 16),
+
+                    // ── 3. Issue Details Section ──────────────────────────
+                    _buildIssueDetailsSection(),
+
+                    const SizedBox(height: 16),
+
+                    // ── 4. Add Diagnosis Photos Section ───────────────────
+                    _buildPhotosSection(),
+
+                    const SizedBox(height: 16),
+
+                    // ── 5. Inspection & Booking Summary ───────────────────
+                    _buildSummaryCard(
+                      serviceTitle: serviceTitle,
+                      technicianName: technicianName,
+                      price: price,
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // ── 6. Primary Action CTA Button ──────────────────────
+                    _buildCtaButton(),
+
+                    const SizedBox(height: 10),
+
+                    // Disclaimer
+                    const Center(
+                      child: Text(
+                        'By continuing, you agree to NexHelp\'s Safety Guidelines and Standard Repair Terms.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'SFPro',
+                          fontSize: 11,
+                          color: _kTextMuted,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: Container(
-              width: 34,
-              height: 34,
+      ),
+    );
+  }
+
+  // ── Top App Bar ────────────────────────────────────────────────────────────
+
+  Widget _buildTopAppBar(
+    BuildContext context,
+    String serviceTitle,
+    String category,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: const BoxDecoration(
+        color: _kBgColor,
+      ),
+      child: Row(
+        children: [
+          // Circular Back Button matching service_detail_screen
+          GestureDetector(
+            onTap: () => context.pop(),
+            child: Container(
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
                 shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(color: _kBorderLight, width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: const Icon(
-                Icons.help_outline_rounded,
-                size: 18,
-                color: Color(0xFF475569),
+                Icons.chevron_left_rounded,
+                size: 24,
+                color: _kTextDark,
               ),
             ),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Home Assistance: 24/7 dedicated support active.'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
           ),
+          const SizedBox(width: 14),
+
+          // Title & Subtitle
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Book Service',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 18.5,
+                    fontWeight: FontWeight.w800,
+                    color: _kTextDark,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 1.5),
+                Text(
+                  '$serviceTitle • Step 1 of 2',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: _kTextMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
           const SizedBox(width: 8),
+
+          // Guaranteed Pill Badge
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: _kBadgeBg,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFDDE3FB), width: 1),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.shield_outlined,
+                  size: 14,
+                  color: _kBrandBlue,
+                ),
+                SizedBox(width: 4),
+                Text(
+                  'Guaranteed',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: _kBrandBlue,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(color: const Color(0xFFE2E8F0), height: 1),
-        ),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          child: Column(
+    );
+  }
+
+  // ── 1. Selected Provider & Service Card ────────────────────────────────────
+
+  Widget _buildSelectedProviderCard({
+    required String serviceTitle,
+    required String category,
+    required String technicianName,
+    required int price,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── 1. Selected Provider Card ────────────────────────────────
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.02),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Avatar with green status dot
-                        Stack(
-                          children: [
-                            Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                image: const DecorationImage(
-                                  image: NetworkImage(
-                                    'https://images.unsplash.com/photo-1544717305-2782549b5136?w=200&auto=format&fit=crop',
-                                  ),
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: Container(
-                                width: 12,
-                                height: 12,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF10B981),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 2),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  // Category Pill
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFEEF2FF),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      category,
-                                      style: const TextStyle(
-                                        fontFamily: 'SFPro',
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF3730A3),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  // Selected Pill
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFECFDF5),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: const [
-                                        Icon(
-                                          Icons.check,
-                                          size: 10,
-                                          color: Color(0xFF059669),
-                                        ),
-                                        SizedBox(width: 2),
-                                        Text(
-                                          'Selected',
-                                          style: TextStyle(
-                                            fontFamily: 'SFPro',
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w700,
-                                            color: Color(0xFF059669),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  // Change button
-                                  GestureDetector(
-                                    onTap: () => Navigator.of(context).pop(),
-                                    child: const Text(
-                                      'Change',
-                                      style: TextStyle(
-                                        fontFamily: 'SFPro',
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF2563EB),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                serviceTitle,
-                                style: const TextStyle(
-                                  fontFamily: 'SFPro',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF0F172A),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              const Text(
-                                'Rajesh Kumar • Voltaic Electric',
-                                style: TextStyle(
-                                  fontFamily: 'SFPro',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(0xFF64748B),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: const [
-                            Icon(
-                              Icons.verified_user_rounded,
-                              size: 14,
-                              color: Color(0xFF4F46E5),
-                            ),
-                            SizedBox(width: 5),
-                            Text(
-                              'Police Verified & Certified Pro',
-                              style: TextStyle(
-                                fontFamily: 'SFPro',
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF334155),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: const [
-                            Icon(
-                              Icons.star_rounded,
-                              size: 15,
-                              color: Color(0xFFF59E0B),
-                            ),
-                            SizedBox(width: 2),
-                            Text(
-                              '4.9 (1.2k+)',
-                              style: TextStyle(
-                                fontFamily: 'SFPro',
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-
-              // ── 2. Service Location ──────────────────────────────────────
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Avatar with Online Green Dot
+              Stack(
                 children: [
-                  RichText(
-                    text: const TextSpan(
-                      children: [
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.middle,
-                          child: Icon(
-                            Icons.location_on,
-                            size: 16,
-                            color: Color(0xFF2563EB),
-                          ),
-                        ),
-                        WidgetSpan(child: SizedBox(width: 4)),
-                        TextSpan(
-                          text: 'Service Location ',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        TextSpan(
-                          text: '*',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFFEF4444),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => ChooseLocationSheet.show(context),
-                    child: const Text(
-                      'Saved Address',
-                      style: TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF2563EB),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.network(
+                      'https://images.unsplash.com/photo-1544717305-2782549b5136?w=200&auto=format&fit=crop',
+                      width: 58,
+                      height: 58,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 58,
+                        height: 58,
+                        color: _kBadgeBg,
+                        child: const Icon(Icons.person, color: _kBrandBlue),
                       ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 10),
-
-              // Address Container
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.home_rounded,
-                            size: 20,
-                            color: Color(0xFF4F46E5),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    activeLocation.title.isNotEmpty
-                                        ? activeLocation.title
-                                        : 'Home (Primary)',
-                                    style: const TextStyle(
-                                      fontFamily: 'SFPro',
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF0F172A),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFECFDF5),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: const Text(
-                                      'Active',
-                                      style: TextStyle(
-                                        fontFamily: 'SFPro',
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF059669),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                activeLocation.fullAddress,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'SFPro',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w400,
-                                  color: Color(0xFF64748B),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: const [
-                          Icon(
-                            Icons.near_me_outlined,
-                            size: 14,
-                            color: Color(0xFF64748B),
-                          ),
-                          SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              'Near Reliance Smart Bazaar, Wing B - Lift Available',
-                              style: TextStyle(
-                                fontFamily: 'SFPro',
-                                fontSize: 11,
-                                color: Color(0xFF475569),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              HapticFeedback.selectionClick();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('GPS coordinates calibrated!'),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
-                            icon: const Icon(
-                              Icons.my_location_rounded,
-                              size: 14,
-                              color: Color(0xFF3730A3),
-                            ),
-                            label: const Text(
-                              'Use GPS Current',
-                              style: TextStyle(
-                                fontFamily: 'SFPro',
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF3730A3),
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFE2E8F0)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => context.push(Routes.mapPicker),
-                            icon: const Icon(
-                              Icons.add_location_alt_outlined,
-                              size: 14,
-                              color: Color(0xFF4F46E5),
-                            ),
-                            label: const Text(
-                              '+ Add Address',
-                              style: TextStyle(
-                                fontFamily: 'SFPro',
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF4F46E5),
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFE2E8F0)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-
-              // ── 3. Issue Details ─────────────────────────────────────────
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  RichText(
-                    text: const TextSpan(
-                      children: [
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.middle,
-                          child: Icon(
-                            Icons.warning_amber_rounded,
-                            size: 16,
-                            color: Color(0xFFD97706),
-                          ),
-                        ),
-                        WidgetSpan(child: SizedBox(width: 4)),
-                        TextSpan(
-                          text: 'Issue Details ',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        TextSpan(
-                          text: '*',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFFEF4444),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Text(
-                    'Required',
-                    style: TextStyle(
-                      fontFamily: 'SFPro',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF94A3B8),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Tell Rajesh what needs repair, symptoms, or installation scope:',
-                style: TextStyle(
-                  fontFamily: 'SFPro',
-                  fontSize: 12,
-                  color: Color(0xFF64748B),
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Multi-line Text Box
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextField(
-                      controller: _issueCtrl,
-                      maxLines: 4,
-                      style: const TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 13,
-                        color: Color(0xFF0F172A),
-                        height: 1.4,
-                      ),
-                      decoration: const InputDecoration(
-                        filled: false,
-                        fillColor: Colors.transparent,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.zero,
-                        hintText: 'Describe the issue or repair needed...',
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        '${_issueCtrl.text.length} / 500',
-                        style: const TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 11,
-                          color: Color(0xFF94A3B8),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // Quick Suggestions Chips
-              const Text(
-                'Quick Suggestions:',
-                style: TextStyle(
-                  fontFamily: 'SFPro',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF64748B),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: _quickSuggestions.map((s) {
-                  return GestureDetector(
-                    onTap: () => _addSuggestion(s),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
+                      width: 14,
+                      height: 14,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                      ),
-                      child: Text(
-                        s,
-                        style: const TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF334155),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 22),
-
-              // ── 4. Add Photos ────────────────────────────────────────────
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: const [
-                      Icon(
-                        Icons.photo_camera_back_outlined,
-                        size: 16,
-                        color: Color(0xFF4F46E5),
-                      ),
-                      SizedBox(width: 4),
-                      Text(
-                        'Add Photos',
-                        style: TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: const [
-                      Icon(
-                        Icons.bolt_rounded,
-                        size: 13,
-                        color: Color(0xFF059669),
-                      ),
-                      SizedBox(width: 2),
-                      Text(
-                        'Helps quick diagnosis',
-                        style: TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF059669),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Upload clear snapshots of switchboard, fuse box, or burned sockets so Rajesh carries the correct spare items.',
-                style: TextStyle(
-                  fontFamily: 'SFPro',
-                  fontSize: 12,
-                  color: Color(0xFF64748B),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Photo Thumbnails Row
-              Row(
-                children: [
-                  ..._samplePhotos.asMap().entries.map((entry) {
-                    final idx = entry.key;
-                    final url = entry.value;
-
-                    return Container(
-                      width: 76,
-                      height: 76,
-                      margin: const EdgeInsets.only(right: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        image: DecorationImage(
-                          image: NetworkImage(url),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            bottom: 4,
-                            left: 4,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 1.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.6),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                '${idx + 1}/5',
-                                style: const TextStyle(
-                                  fontFamily: 'SFPro',
-                                  fontSize: 9,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: 4,
-                            right: 4,
-                            child: GestureDetector(
-                              onTap: () => _removePhoto(idx),
-                              child: Container(
-                                width: 18,
-                                height: 18,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF1E293B),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.close,
-                                  size: 11,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-
-                  // Add More Card
-                  GestureDetector(
-                    onTap: _addMorePhoto,
-                    child: Container(
-                      width: 76,
-                      height: 76,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEEF2FF),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: const Color(0xFFC7D2FE),
-                          style: BorderStyle.solid,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(
-                            Icons.add_photo_alternate_rounded,
-                            size: 22,
-                            color: Color(0xFF4F46E5),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            '+ Add More',
-                            style: TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF3730A3),
-                            ),
-                          ),
-                          Text(
-                            'JPG, PNG ≤ 5MB',
-                            style: TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 7.5,
-                              color: Color(0xFF64748B),
-                            ),
-                          ),
-                        ],
+                        color: const Color(0xFF10B981),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(width: 14),
 
-              // ── 5. Inspection & Booking Summary ──────────────────────────
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Inspection & Booking\nSummary',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                            height: 1.2,
-                          ),
-                        ),
+                        // Category Pill
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
-                            vertical: 4,
+                            vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
+                            color: _kBadgeBg,
                             borderRadius: BorderRadius.circular(10),
                           ),
+                          child: Text(
+                            category,
+                            style: const TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: _kBrandBlue,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+
+                        // Selected Pill
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 5,
+                                height: 5,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF047857),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Text(
+                                'Selected Pro',
+                                style: TextStyle(
+                                  fontFamily: 'SFPro',
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF047857),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+
+                        // Change Button
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).pop(),
                           child: const Text(
-                            'Transparent\nPricing',
-                            textAlign: TextAlign.center,
+                            'Change',
                             style: TextStyle(
                               fontFamily: 'SFPro',
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF15803D),
-                              height: 1.1,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: _kBrandBlue,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text(
-                          'Service Scope',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 12,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                        Text(
-                          'Residential Wiring & Diagnostics',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text(
-                          'Lead Electrician',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 12,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                        Text(
-                          'Rajesh Kumar (Voltaic)',
-                          style: TextStyle(
-                            fontFamily: 'SFPro',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                    const SizedBox(height: 6),
+                    Text(
+                      serviceTitle,
+                      style: const TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w800,
+                        color: _kTextDark,
+                        letterSpacing: -0.2,
                       ),
-                      child: Row(
-                        children: const [
-                          Icon(
-                            Icons.check_circle_rounded,
-                            size: 16,
-                            color: Color(0xFF10B981),
-                          ),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Includes 30-day rework warranty & police-verified specialist guarantee.',
-                              style: TextStyle(
-                                fontFamily: 'SFPro',
-                                fontSize: 11,
-                                color: Color(0xFF334155),
-                              ),
-                            ),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      technicianName,
+                      style: const TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: _kBrandBlue,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+            ],
+          ),
 
-              // ── 6. Full-Width CTA Button ─────────────────────────────────
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _submitServiceRequest,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3730A3),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const SizedBox(height: 10),
+
+          // Trust Badge & Rating Row
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: const [
+                  Icon(
+                    Icons.verified_rounded,
+                    size: 15,
+                    color: _kBrandBlue,
+                  ),
+                  SizedBox(width: 5),
+                  Text(
+                    'Police Verified & Certified Pro',
+                    style: TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: _kTextMuted,
                     ),
-                    elevation: 0,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Text(
-                        'Send Service Request',
-                        style: TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: _kBadgeBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: const [
+                    Icon(
+                      Icons.star_rounded,
+                      size: 14,
+                      color: Color(0xFFF59E0B),
+                    ),
+                    SizedBox(width: 3),
+                    Text(
+                      '4.9 (1.2k+)',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: _kTextDark,
                       ),
-                      SizedBox(width: 6),
-                      Icon(Icons.arrow_forward_rounded, size: 16),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 10),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
-              // Disclaimer
-              const Center(
-                child: Text(
-                  'By continuing, you agree to Home\'s Safety Guidelines and Standard Repair Terms.',
-                  textAlign: TextAlign.center,
+  // ── 2. Service Location Section ────────────────────────────────────────────
+
+  Widget _buildLocationSection(dynamic activeLocation) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section Title
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: const [
+                Icon(
+                  Icons.location_on_rounded,
+                  size: 17,
+                  color: _kBrandBlue,
+                ),
+                SizedBox(width: 6),
+                Text(
+                  'Service Location *',
                   style: TextStyle(
                     fontFamily: 'SFPro',
-                    fontSize: 10.5,
-                    color: Color(0xFF94A3B8),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: _kTextDark,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+              ],
+            ),
+            GestureDetector(
+              onTap: () => ChooseLocationSheet.show(context),
+              child: const Text(
+                'Saved Address',
+                style: TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: _kBrandBlue,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+
+        // Address Card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.03),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: _kBadgeBg,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.home_rounded,
+                      size: 20,
+                      color: _kBrandBlue,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              activeLocation.title.isNotEmpty
+                                  ? activeLocation.title
+                                  : 'Home (Primary)',
+                              style: const TextStyle(
+                                fontFamily: 'SFPro',
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w800,
+                                color: _kTextDark,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFECFDF5),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                'Active',
+                                style: TextStyle(
+                                  fontFamily: 'SFPro',
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF047857),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          activeLocation.fullAddress,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: _kTextMuted,
+                            height: 1.25,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Landmark Note
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFF1F5F9)),
+                ),
+                child: Row(
+                  children: const [
+                    Icon(
+                      Icons.near_me_outlined,
+                      size: 14,
+                      color: _kBrandBlue,
+                    ),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Near Reliance Smart Bazaar, Wing B - Lift Available',
+                        style: TextStyle(
+                          fontFamily: 'SFPro',
+                          fontSize: 11.5,
+                          color: _kTextMuted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              // Action Buttons Row
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('GPS coordinates calibrated!'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: _kBorderLight, width: 1),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [
+                            Icon(
+                              Icons.my_location_rounded,
+                              size: 14,
+                              color: _kTextDark,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'Use GPS Current',
+                              style: TextStyle(
+                                fontFamily: 'SFPro',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: _kTextDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => context.push(Routes.mapPicker),
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _kBadgeBg,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFDDE3FB), width: 1),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [
+                            Icon(
+                              Icons.add_location_alt_outlined,
+                              size: 15,
+                              color: _kBrandBlue,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              '+ Add Address',
+                              style: TextStyle(
+                                fontFamily: 'SFPro',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: _kBrandBlue,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── 3. Issue Details Section ───────────────────────────────────────────────
+
+  Widget _buildIssueDetailsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: const [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 18,
+                  color: Color(0xFFD97706),
+                ),
+                SizedBox(width: 6),
+                Text(
+                  'Issue Details *',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: _kTextDark,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+              ],
+            ),
+            const Text(
+              'Required',
+              style: TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: _kTextMuted,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Tell the specialist what needs repair, symptoms, or installation scope:',
+          style: TextStyle(
+            fontFamily: 'SFPro',
+            fontSize: 12,
+            color: _kTextMuted,
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // Multi-line Text Box
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.02),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _issueCtrl,
+                maxLines: 4,
+                style: const TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 13,
+                  color: _kTextDark,
+                  height: 1.4,
+                ),
+                decoration: const InputDecoration(
+                  filled: false,
+                  fillColor: Colors.transparent,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
+                  hintText: 'Describe the issue or repair needed...',
+                ),
+              ),
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '${_issueCtrl.text.length} / 500',
+                  style: const TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 11,
+                    color: _kTextMuted,
                   ),
                 ),
               ),
             ],
           ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // Quick Suggestions Chips
+        const Text(
+          'Quick Suggestions:',
+          style: TextStyle(
+            fontFamily: 'SFPro',
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: _kTextMuted,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _quickSuggestions.map((s) {
+            return GestureDetector(
+              onTap: () => _addSuggestion(s),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6.5,
+                ),
+                decoration: BoxDecoration(
+                  color: _kBadgeBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFDDE3FB)),
+                ),
+                child: Text(
+                  s,
+                  style: const TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: _kBrandBlue,
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  // ── 4. Add Diagnosis Photos Section ────────────────────────────────────────
+
+  Widget _buildPhotosSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: const [
+                Icon(
+                  Icons.photo_camera_back_outlined,
+                  size: 18,
+                  color: _kBrandBlue,
+                ),
+                SizedBox(width: 6),
+                Text(
+                  'Add Photos',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: _kTextDark,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: const [
+                Icon(
+                  Icons.bolt_rounded,
+                  size: 14,
+                  color: Color(0xFF059669),
+                ),
+                SizedBox(width: 2),
+                Text(
+                  'Helps quick diagnosis',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF059669),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Upload clear snapshots of switchboard, fuse box, or damaged parts so the technician brings exact replacement items.',
+          style: TextStyle(
+            fontFamily: 'SFPro',
+            fontSize: 12,
+            color: _kTextMuted,
+            height: 1.25,
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // Photo Thumbnails Row
+        Row(
+          children: [
+            ..._samplePhotos.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final url = entry.value;
+
+              return Container(
+                width: 76,
+                height: 76,
+                margin: const EdgeInsets.only(right: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.06),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                  image: DecorationImage(
+                    image: NetworkImage(url),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      bottom: 5,
+                      left: 5,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.65),
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(
+                          '${idx + 1}/5',
+                          style: const TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 9,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 5,
+                      right: 5,
+                      child: GestureDetector(
+                        onTap: () => _removePhoto(idx),
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF1E293B),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close,
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+
+            // Add More Card
+            GestureDetector(
+              onTap: _addMorePhoto,
+              child: Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  color: _kBadgeBg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: const Color(0xFFDDE3FB),
+                    width: 1.2,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Icon(
+                      Icons.add_photo_alternate_rounded,
+                      size: 22,
+                      color: _kBrandBlue,
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '+ Add More',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: _kBrandBlue,
+                      ),
+                    ),
+                    Text(
+                      '≤ 5MB',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 8,
+                        color: _kTextMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ── 5. Inspection & Booking Summary ────────────────────────────────────────
+
+  Widget _buildSummaryCard({
+    required String serviceTitle,
+    required String technicianName,
+    required int price,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Inspection & Booking\nSummary',
+                style: TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
+                  color: _kTextDark,
+                  height: 1.2,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4.5,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  'Transparent\nPricing',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF047857),
+                    height: 1.15,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Detail rows
+          _buildSummaryRow('Service Scope', 'Residential $serviceTitle & Diagnostics'),
+          const SizedBox(height: 8),
+          _buildSummaryRow('Lead Specialist', technicianName),
+          const SizedBox(height: 8),
+          _buildSummaryRow('Standard Pricing', '₹$price Fixed Inspection'),
+
+          const SizedBox(height: 14),
+
+          // Guarantee badge banner
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5F7FF),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE0E7FF)),
+            ),
+            child: Row(
+              children: const [
+                Icon(
+                  Icons.verified_user_rounded,
+                  size: 18,
+                  color: _kBrandBlue,
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Includes 30-day rework warranty & police-verified specialist guarantee.',
+                    style: TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 11.5,
+                      color: _kTextDark,
+                      height: 1.25,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'SFPro',
+            fontSize: 12,
+            color: _kTextMuted,
+          ),
+        ),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: const TextStyle(
+              fontFamily: 'SFPro',
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: _kTextDark,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── 6. Primary Action CTA Button ───────────────────────────────────────────
+
+  Widget _buildCtaButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: ElevatedButton(
+        onPressed: _submitServiceRequest,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _kBrandBlue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shadowColor: _kBrandBlue.withOpacity(0.35),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Icon(Icons.calendar_month_rounded, size: 19, color: Colors.white),
+            SizedBox(width: 8),
+            Text(
+              'Send Service Request',
+              style: TextStyle(
+                fontFamily: 'SFPro',
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+            SizedBox(width: 6),
+            Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
+          ],
         ),
       ),
     );

@@ -132,11 +132,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final category = state.uri.queryParameters['category'];
           final priceStr = state.uri.queryParameters['price'];
           final price = priceStr != null ? int.tryParse(priceStr) : null;
+          final technician = state.uri.queryParameters['technician'];
           return BookServiceScreen(
             serviceId: serviceId,
             serviceTitle: title,
             category: category,
             price: price,
+            technician: technician,
           );
         },
       ),
