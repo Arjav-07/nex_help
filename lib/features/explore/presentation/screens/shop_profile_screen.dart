@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:consumer_app/app/router/routes.dart';
 
-/// Full-page Shop Profile Screen where multiple specialists and technicians work.
-/// Features shop credentials, live team availability, shop service catalog,
-/// customer reviews, and individual specialist booking.
+/// Full-page Google Business / Place Listing style Shop Profile Screen.
+/// Contains swipeable image carousel, Google-style header, action bar (Call, Directions,
+/// Save, Share), physical street address with map preview, expandable weekly opening hours,
+/// multi-staff team specialists working at the shop, services menu, amenities & highlights,
+/// and customer reviews breakdown.
 class ShopProfileScreen extends StatefulWidget {
   final String shopId;
   final String shopName;
@@ -29,15 +31,53 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
   static const Color _kBadgeBg = Color(0xFFEEF2FF);
   static const Color _kBgColor = Color(0xFFF5F2EC);
 
-  String _staffFilter = 'all'; // 'all', 'available', 'busy'
+  final PageController _carouselCtrl = PageController();
+  int _currentPhotoIndex = 0;
+  bool _isHoursExpanded = false;
   bool _isBookmarked = false;
+  String _staffFilter = 'all'; // 'all', 'available', 'busy'
 
+  // Image Carousel Photos (Storefront, Workshop, Team, Testing Bench, Inventory)
+  final List<_ShopPhotoItem> _photos = const [
+    _ShopPhotoItem(
+      url:
+          'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&auto=format&fit=crop',
+      title: 'Storefront & Service Desk',
+      category: 'Storefront',
+    ),
+    _ShopPhotoItem(
+      url:
+          'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=800&auto=format&fit=crop',
+      title: 'Wiring Diagnostic Workshop Bench',
+      category: 'Workshop',
+    ),
+    _ShopPhotoItem(
+      url:
+          'https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&auto=format&fit=crop',
+      title: 'Specialists & Technicians on Duty',
+      category: 'Team',
+    ),
+    _ShopPhotoItem(
+      url:
+          'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800&auto=format&fit=crop',
+      title: 'Testing Multimeters & Calibration Tools',
+      category: 'Equipment',
+    ),
+    _ShopPhotoItem(
+      url:
+          'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop',
+      title: 'Polycab Cables & Genuine Spare Inventory',
+      category: 'Inventory',
+    ),
+  ];
+
+  // Team Specialists Working at this Shop (6 Staff Members)
   final List<_ShopTechnician> _teamMembers = const [
     _ShopTechnician(
       id: 'rajesh_kumar',
       name: 'Rajesh Kumar',
       role: 'Senior Lead Electrician & Inspector',
-      experience: '8+ Years',
+      experience: '8+ Years Exp',
       rating: 4.9,
       reviews: 184,
       isAvailable: true,
@@ -51,7 +91,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
       id: 'r_sharma',
       name: 'R. Sharma',
       role: 'High-Voltage Specialist & Rewiring Expert',
-      experience: '11+ Years',
+      experience: '11+ Years Exp',
       rating: 4.8,
       reviews: 240,
       isAvailable: true,
@@ -65,7 +105,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
       id: 'rahul_k',
       name: 'Rahul K.',
       role: 'Inverter & Appliance Specialist',
-      experience: '5+ Years',
+      experience: '5+ Years Exp',
       rating: 4.7,
       reviews: 112,
       isAvailable: false,
@@ -79,7 +119,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
       id: 'vikram_m',
       name: 'Vikram M.',
       role: 'Lighting & False Ceiling Technician',
-      experience: '6+ Years',
+      experience: '6+ Years Exp',
       rating: 4.9,
       reviews: 96,
       isAvailable: true,
@@ -93,7 +133,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
       id: 'suresh_p',
       name: 'Suresh Prajapati',
       role: 'Switchboard & Socket Specialist',
-      experience: '4+ Years',
+      experience: '4+ Years Exp',
       rating: 4.8,
       reviews: 130,
       isAvailable: true,
@@ -107,7 +147,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
       id: 'anil_s',
       name: 'Anil Solanki',
       role: 'Emergency Breakdown Specialist',
-      experience: '7+ Years',
+      experience: '7+ Years Exp',
       rating: 4.9,
       reviews: 175,
       isAvailable: false,
@@ -119,6 +159,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     ),
   ];
 
+  // Shop Services Offered
   final List<_ShopServiceItem> _shopServices = const [
     _ShopServiceItem(
       title: 'Residential Wiring & Load Testing',
@@ -151,6 +192,24 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
       category: 'Safety',
     ),
   ];
+
+  // Google-Style Highlights / Amenities
+  final List<String> _amenities = const [
+    'On-site repair visits',
+    'Same-day emergency dispatch',
+    'Certified Fluke & Bosch tools',
+    'Official GST Tax Invoice',
+    'Wheelchair accessible entrance',
+    'Free parking in front of shop',
+    'Accepts UPI, Cards & Cash',
+    '30-Day direct shop warranty',
+  ];
+
+  @override
+  void dispose() {
+    _carouselCtrl.dispose();
+    super.dispose();
+  }
 
   void _bookWithTechnician(String technicianName, [String? serviceTitle, int? price]) {
     final title = serviceTitle ?? 'Wiring Work';
@@ -217,7 +276,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Official Shop Help Desk • 6 Staff Technicians on Duty',
+              'Official Workshop Desk • 6 Specialists on Duty',
               style: TextStyle(
                 fontFamily: 'SFPro',
                 fontSize: 12,
@@ -254,7 +313,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Calling $contactName at $phone...'),
+                          content: Text('Dialing $contactName at $phone...'),
                           backgroundColor: _kBrandBlue,
                           behavior: SnackBarBehavior.floating,
                         ),
@@ -293,6 +352,16 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     );
   }
 
+  void _openDirections() {
+    HapticFeedback.lightImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Opening Google Maps route: 1.8 km (approx. 6 mins drive via Ring Rd)'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final filteredStaff = _teamMembers.where((m) {
@@ -309,42 +378,57 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
             // Top Navigation Bar
             _buildTopNavBar(),
 
-            // Scrollable Content
+            // Scrollable Google-Style Content
             Expanded(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. Cover Photo & Shop Header Banner
-                    _buildShopHeroBanner(),
+                    // 1. Swipeable Image Carousel with Photo Counter & Category Badge
+                    _buildImageCarousel(),
 
                     const SizedBox(height: 12),
 
-                    // 2. Shop Metrics (6 Active Staff, 1840+ Completed, etc.)
-                    _buildShopMetricsGrid(),
+                    // 2. Google-Style Overview & Identity Card
+                    _buildGoogleOverviewCard(),
+
+                    const SizedBox(height: 12),
+
+                    // 3. Google Action Bar (Call, Directions, Save, Share, Chat)
+                    _buildGoogleActionBar(),
+
+                    const SizedBox(height: 12),
+
+                    // 4. Physical Street Address & Map Preview Card
+                    _buildAddressAndMapCard(),
+
+                    const SizedBox(height: 12),
+
+                    // 5. Expandable Weekly Opening Hours (Google Schedule)
+                    _buildBusinessHoursCard(),
 
                     const SizedBox(height: 14),
 
-                    // 3. Team & Specialists Section (Core Feature: Multiple People Working Here)
+                    // 6. Specialists & Technicians (6 Staff Members Working Here)
                     _buildStaffSection(filteredStaff),
 
                     const SizedBox(height: 14),
 
-                    // 4. Shop Services Offered
+                    // 7. Shop Services & Pricing Menu
                     _buildShopServicesSection(),
 
                     const SizedBox(height: 14),
 
-                    // 5. About Shop & Verification Credentials
-                    _buildAboutAndCredentialsSection(),
+                    // 8. Google-Style Amenities & Business Highlights
+                    _buildAmenitiesSection(),
 
                     const SizedBox(height: 14),
 
-                    // 6. Verified Customer Reviews
+                    // 9. Google Customer Reviews & Rating Breakdown
                     _buildReviewsSection(),
 
-                    const SizedBox(height: 90), // Spacing for sticky bottom bar
+                    const SizedBox(height: 96), // Padding for sticky bottom CTA
                   ],
                 ),
               ),
@@ -353,7 +437,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
         ),
       ),
 
-      // Sticky Bottom Bar
+      // Sticky Bottom Booking Bar
       bottomSheet: _buildStickyBottomBar(),
     );
   }
@@ -415,7 +499,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                 ),
                 const SizedBox(height: 1.5),
                 const Text(
-                  'Service Workshop • 6 Certified Staff',
+                  'Verified Workshop • 6 Staff Members',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -496,368 +580,185 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     );
   }
 
-  // ── 2. Shop Hero Banner Card ───────────────────────────────────────────────
+  // ── 2. Swipeable Image Carousel with Google Photo Counter ─────────────────
 
-  Widget _buildShopHeroBanner() {
+  Widget _buildImageCarousel() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
+      height: 220,
       decoration: BoxDecoration(
-        color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(0.08),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Cover Image with Badges
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(23)),
-                child: AspectRatio(
-                  aspectRatio: 2.1,
-                  child: Image.network(
-                    'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&auto=format&fit=crop',
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: _kBadgeBg,
-                      child: const Center(
-                        child: Icon(Icons.storefront_rounded, size: 48, color: _kBrandBlue),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Overlay Gradient
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(23)),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.5, 1.0],
-                      colors: [
-                        Colors.black.withOpacity(0.15),
-                        Colors.transparent,
-                        Colors.black.withOpacity(0.65),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // Verified Shop Badge Top-Left
-              Positioned(
-                top: 12,
-                left: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.95),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.verified_rounded, size: 14, color: _kBrandBlue),
-                      SizedBox(width: 4),
-                      Text(
-                        'Authorized Service Hub',
-                        style: TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: _kBrandBlue,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Open Now Badge Top-Right
-              Positioned(
-                top: 12,
-                right: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF059669),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'Open Now • Till 9:30 PM',
-                    style: TextStyle(
-                      fontFamily: 'SFPro',
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-
-              // Bottom Overlay: Location Info
-              Positioned(
-                bottom: 12,
-                left: 14,
-                right: 14,
-                child: Row(
-                  children: const [
-                    Icon(Icons.location_on_rounded, size: 15, color: Colors.white),
-                    SizedBox(width: 4),
-                    Text(
-                      'Ring Road, Surat • 1.8 km away',
-                      style: TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                        shadows: [
-                          Shadow(color: Colors.black54, blurRadius: 4),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          // Shop Header Details
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          children: [
+            // PageView of Photos
+            PageView.builder(
+              controller: _carouselCtrl,
+              itemCount: _photos.length,
+              onPageChanged: (idx) {
+                setState(() => _currentPhotoIndex = idx);
+              },
+              itemBuilder: (context, index) {
+                final photo = _photos[index];
+                return Stack(
+                  fit: StackFit.expand,
                   children: [
-                    // Shop Avatar
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
+                    Image.network(
+                      photo.url,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
                         color: _kBadgeBg,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFDDE3FB), width: 1.5),
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.electrical_services_rounded,
-                          color: _kBrandBlue,
-                          size: 28,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-
-                    // Shop Name & Rating
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.shopName,
-                            style: const TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: _kTextDark,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _kBadgeBg,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: const [
-                                    Icon(
-                                      Icons.star_rounded,
-                                      size: 14,
-                                      color: Color(0xFFF59E0B),
-                                    ),
-                                    SizedBox(width: 2.5),
-                                    Text(
-                                      '4.9',
-                                      style: TextStyle(
-                                        fontFamily: 'SFPro',
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: _kTextDark,
-                                      ),
-                                    ),
-                                    Text(
-                                      ' (480 reviews)',
-                                      style: TextStyle(
-                                        fontFamily: 'SFPro',
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: _kTextMuted,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              const Text(
-                                '• 1,840+ Jobs',
-                                style: TextStyle(
-                                  fontFamily: 'SFPro',
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: _kTextMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 14),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                const SizedBox(height: 12),
-
-                // Shop Action Row: Call Desk, Directions, Chat
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => _callShop(),
-                        behavior: HitTestBehavior.opaque,
-                        child: Container(
-                          height: 38,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
+                        child: const Center(
+                          child: Icon(
+                            Icons.storefront_rounded,
+                            size: 48,
                             color: _kBrandBlue,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
-                              Icon(Icons.call_rounded, size: 15, color: Colors.white),
-                              SizedBox(width: 6),
-                              Text(
-                                'Call Desk',
-                                style: TextStyle(
-                                  fontFamily: 'SFPro',
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Opening Google Maps navigation to Ring Road shop...'),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        },
-                        behavior: HitTestBehavior.opaque,
-                        child: Container(
-                          height: 38,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: _kBorderLight, width: 1),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
-                              Icon(Icons.near_me_outlined, size: 15, color: _kTextDark),
-                              SizedBox(width: 6),
-                              Text(
-                                'Directions',
-                                style: TextStyle(
-                                  fontFamily: 'SFPro',
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: _kTextDark,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () => context.push(Routes.chatDetail),
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        width: 42,
-                        height: 38,
-                        alignment: Alignment.center,
+                    // Gradient overlay
+                    Positioned.fill(
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: _kBadgeBg,
-                          borderRadius: BorderRadius.circular(12),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: const [0.0, 0.45, 1.0],
+                            colors: [
+                              Colors.black.withOpacity(0.2),
+                              Colors.transparent,
+                              Colors.black.withOpacity(0.75),
+                            ],
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          color: _kBrandBlue,
-                          size: 17,
+                      ),
+                    ),
+                    // Caption
+                    Positioned(
+                      bottom: 12,
+                      left: 14,
+                      right: 14,
+                      child: Text(
+                        photo.title,
+                        style: const TextStyle(
+                          fontFamily: 'SFPro',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(color: Colors.black54, blurRadius: 4),
+                          ],
                         ),
                       ),
                     ),
                   ],
-                ),
-              ],
+                );
+              },
             ),
-          ),
-        ],
+
+            // Google-style Photo Counter Pill (Top-Right)
+            Positioned(
+              top: 12,
+              right: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.65),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.photo_library_outlined, size: 12, color: Colors.white),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${_currentPhotoIndex + 1}/${_photos.length} Photos',
+                      style: const TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Top-Left Category Tag
+            Positioned(
+              top: 12,
+              left: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.95),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.verified_rounded, size: 13, color: _kBrandBlue),
+                    const SizedBox(width: 4),
+                    Text(
+                      _photos[_currentPhotoIndex].category,
+                      style: const TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        color: _kBrandBlue,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Bottom Carousel Dot Indicators
+            Positioned(
+              bottom: 12,
+              right: 14,
+              child: Row(
+                children: List.generate(_photos.length, (i) {
+                  final isActive = i == _currentPhotoIndex;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.only(left: 4),
+                    width: isActive ? 16 : 6,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: isActive ? Colors.white : Colors.white.withOpacity(0.4),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  // ── 3. Shop Metrics Grid ───────────────────────────────────────────────────
+  // ── 3. Google Overview & Identity Card ─────────────────────────────────────
 
-  Widget _buildShopMetricsGrid() {
+  Widget _buildGoogleOverviewCard() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
         boxShadow: [
           BoxShadow(
@@ -868,42 +769,150 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
         ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Shop Name & Google Verification Badge
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _buildMetricTile(
-                  icon: Icons.groups_rounded,
-                  label: 'Team Size',
-                  value: '6 Specialists',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildMetricTile(
-                  icon: Icons.task_alt_rounded,
-                  label: 'Completed',
-                  value: '1,840+ Jobs',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            widget.shopName,
+                            style: const TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                              color: _kTextDark,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        const Icon(
+                          Icons.verified_rounded,
+                          size: 18,
+                          color: _kBrandBlue,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'Electrical Repair Shop • Electrical Contractor • Inverter Specialist',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: _kTextMuted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+
           const SizedBox(height: 10),
+
+          // Rating Score Display & Count
           Row(
             children: [
-              Expanded(
-                child: _buildMetricTile(
-                  icon: Icons.shield_outlined,
-                  label: 'Shop Guarantee',
-                  value: '30 Days Assured',
+              const Text(
+                '4.9',
+                style: TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: _kTextDark,
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildMetricTile(
-                  icon: Icons.timer_outlined,
-                  label: 'Avg Response',
-                  value: '25 – 45 mins',
+              const SizedBox(width: 5),
+              Row(
+                children: List.generate(5, (i) {
+                  return const Icon(
+                    Icons.star_rounded,
+                    size: 16,
+                    color: Color(0xFFF59E0B),
+                  );
+                }),
+              ),
+              const SizedBox(width: 6),
+              const Text(
+                '(482 Google & NexHelp reviews)',
+                style: TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: _kBrandBlue,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 10),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const SizedBox(height: 10),
+
+          // Live Open Status & Active Staff on Duty
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF10B981),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'Open Now',
+                    style: TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF047857),
+                    ),
+                  ),
+                  const Text(
+                    ' • Closes 9:30 PM',
+                    style: TextStyle(
+                      fontFamily: 'SFPro',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: _kTextMuted,
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                decoration: BoxDecoration(
+                  color: _kBadgeBg,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.groups_rounded, size: 14, color: _kBrandBlue),
+                    SizedBox(width: 4),
+                    Text(
+                      '6 Staff on Duty',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: _kBrandBlue,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -913,54 +922,287 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     );
   }
 
-  Widget _buildMetricTile({
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
+  // ── 4. Google Action Bar (Call, Directions, Save, Share, Chat) ─────────────
+
+  Widget _buildGoogleActionBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F3FF),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF1F5F9), width: 1),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildActionButton(
+            icon: Icons.call_rounded,
+            label: 'Call',
+            onTap: () => _callShop(),
+          ),
+          _buildActionButton(
+            icon: Icons.directions_rounded,
+            label: 'Directions',
+            onTap: _openDirections,
+          ),
+          _buildActionButton(
+            icon: _isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            label: 'Save',
+            color: _isBookmarked ? _kBrandBlue : null,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _isBookmarked = !_isBookmarked);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(_isBookmarked ? 'Shop saved!' : 'Shop removed from saved.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+          ),
+          _buildActionButton(
+            icon: Icons.share_outlined,
+            label: 'Share',
+            onTap: () {
+              HapticFeedback.lightImpact();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Shop Google & NexHelp profile link copied!'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+          ),
+          _buildActionButton(
+            icon: Icons.chat_bubble_outline_rounded,
+            label: 'Chat',
+            onTap: () => context.push(Routes.chatDetail),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: _kBadgeBg,
-              borderRadius: BorderRadius.circular(10),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFDDE3FB), width: 1),
             ),
-            child: Icon(icon, size: 18, color: _kBrandBlue),
+            child: Icon(
+              icon,
+              size: 20,
+              color: color ?? _kBrandBlue,
+            ),
           ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
+          const SizedBox(height: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'SFPro',
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: _kTextDark,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 5. Physical Street Address & Map Card (Google Maps style) ──────────────
+
+  Widget _buildAddressAndMapCard() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with Pin icon & Title
+          Row(
+            children: const [
+              Icon(Icons.location_on_rounded, size: 20, color: _kBrandBlue),
+              SizedBox(width: 8),
+              Text(
+                'Address & Location',
+                style: TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: _kTextDark,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // Street Address
+          const Text(
+            'Shop No. 12–14, Ground Floor, Shivalik Business Complex,\nNear Reliance Smart Bazaar, Ring Road, Surat, Gujarat 395002',
+            style: TextStyle(
+              fontFamily: 'SFPro',
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: _kTextDark,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 6),
+
+          // Plus Code & Landmark
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3F4F6),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  'Plus Code: 8J2V+4X Surat',
+                  style: TextStyle(
                     fontFamily: 'SFPro',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
                     color: _kTextMuted,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'SFPro',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: _kTextDark,
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                '• Near Ring Road Flyover',
+                style: TextStyle(
+                  fontFamily: 'SFPro',
+                  fontSize: 11,
+                  color: _kTextMuted,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          // Map Preview Graphic Card with Route Button
+          Container(
+            height: 130,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              image: const DecorationImage(
+                image: NetworkImage(
+                  'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=600&auto=format&fit=crop',
+                ),
+                fit: BoxFit.cover,
+              ),
+            ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: Colors.black.withOpacity(0.25),
+                    ),
+                  ),
+                ),
+                // Center Map Marker
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(color: Colors.black26, blurRadius: 8),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.storefront_rounded,
+                      color: _kBrandBlue,
+                      size: 24,
+                    ),
+                  ),
+                ),
+                // Distance & Direction CTA
+                Positioned(
+                  bottom: 10,
+                  left: 10,
+                  right: 10,
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.95),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Row(
+                          children: [
+                            Icon(Icons.directions_car_rounded, size: 14, color: _kBrandBlue),
+                            SizedBox(width: 4),
+                            Text(
+                              '1.8 km • 6 min drive',
+                              style: TextStyle(
+                                fontFamily: 'SFPro',
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: _kTextDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      ElevatedButton.icon(
+                        onPressed: _openDirections,
+                        icon: const Icon(Icons.near_me_rounded, size: 14, color: Colors.white),
+                        label: const Text(
+                          'Open Route',
+                          style: TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _kBrandBlue,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -971,7 +1213,108 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     );
   }
 
-  // ── 4. Team & Specialists Section (Multiple Staff Working Here) ────────────
+  // ── 6. Expandable Weekly Opening Hours (Google Schedule) ───────────────────
+
+  Widget _buildBusinessHoursCard() {
+    final schedule = [
+      {'day': 'Monday', 'hours': '8:00 AM – 9:30 PM', 'isToday': true},
+      {'day': 'Tuesday', 'hours': '8:00 AM – 9:30 PM', 'isToday': false},
+      {'day': 'Wednesday', 'hours': '8:00 AM – 9:30 PM', 'isToday': false},
+      {'day': 'Thursday', 'hours': '8:00 AM – 9:30 PM', 'isToday': false},
+      {'day': 'Friday', 'hours': '8:00 AM – 9:30 PM', 'isToday': false},
+      {'day': 'Saturday', 'hours': '8:00 AM – 9:30 PM', 'isToday': false},
+      {'day': 'Sunday', 'hours': '9:00 AM – 8:00 PM', 'isToday': false},
+    ];
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
+      ),
+      child: Column(
+        children: [
+          GestureDetector(
+            onTap: () {
+              setState(() => _isHoursExpanded = !_isHoursExpanded);
+            },
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              children: [
+                const Icon(Icons.access_time_rounded, size: 18, color: _kBrandBlue),
+                const SizedBox(width: 8),
+                const Text(
+                  'Opening Hours',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    color: _kTextDark,
+                  ),
+                ),
+                const Spacer(),
+                const Text(
+                  'Today: 8 AM – 9:30 PM',
+                  style: TextStyle(
+                    fontFamily: 'SFPro',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF047857),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  _isHoursExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: _kTextMuted,
+                ),
+              ],
+            ),
+          ),
+          if (_isHoursExpanded) ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            const SizedBox(height: 10),
+            Column(
+              children: schedule.map((item) {
+                final isToday = item['isToday'] as bool;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        item['day'] as String,
+                        style: TextStyle(
+                          fontFamily: 'SFPro',
+                          fontSize: 12,
+                          fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+                          color: isToday ? _kBrandBlue : _kTextDark,
+                        ),
+                      ),
+                      Text(
+                        item['hours'] as String,
+                        style: TextStyle(
+                          fontFamily: 'SFPro',
+                          fontSize: 12,
+                          fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+                          color: isToday ? _kBrandBlue : _kTextMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── 7. Team & Specialists Section (6 Staff Working Here) ───────────────────
 
   Widget _buildStaffSection(List<_ShopTechnician> staff) {
     return Padding(
@@ -979,7 +1322,6 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section Title & Badge
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -989,7 +1331,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
                     Text(
-                      'Specialists & Technicians',
+                      'Specialists Working at this Shop',
                       style: TextStyle(
                         fontFamily: 'SFPro',
                         fontSize: 18,
@@ -1000,7 +1342,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      '6 certified electricians working at this workshop',
+                      '6 certified electricians on staff • Pick a specialist',
                       style: TextStyle(
                         fontFamily: 'SFPro',
                         fontSize: 12,
@@ -1017,7 +1359,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Text(
-                  '6 Active',
+                  '6 Staff',
                   style: TextStyle(
                     fontFamily: 'SFPro',
                     fontSize: 11.5,
@@ -1031,7 +1373,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
 
           const SizedBox(height: 12),
 
-          // Availability Filter Tabs
+          // Filter Pills
           Row(
             children: [
               _buildStaffFilterTab('All (6)', 'all'),
@@ -1109,11 +1451,10 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Avatar with status dot, Info, and Status Pill
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Avatar with Online indicator
+              // Avatar with Online dot
               Stack(
                 children: [
                   ClipRRect(
@@ -1148,7 +1489,6 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
               ),
               const SizedBox(width: 12),
 
-              // Staff Details
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1167,7 +1507,6 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                             ),
                           ),
                         ),
-                        // Status Badge
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
@@ -1220,7 +1559,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                     ),
                     const SizedBox(height: 5),
 
-                    // Rating Pill
+                    // Rating Badge
                     Row(
                       children: [
                         Container(
@@ -1290,7 +1629,6 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
           // Actions: Direct Call & Book Specific Specialist
           Row(
             children: [
-              // Call Icon
               GestureDetector(
                 onTap: () => _callShop(m.phone, m.name),
                 behavior: HitTestBehavior.opaque,
@@ -1311,7 +1649,6 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
               ),
               const SizedBox(width: 8),
 
-              // Book Specialist CTA
               Expanded(
                 child: GestureDetector(
                   onTap: () => _bookWithTechnician(m.name),
@@ -1349,7 +1686,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     );
   }
 
-  // ── 5. Shop Services Offered ───────────────────────────────────────────────
+  // ── 8. Shop Services & Rates Menu ──────────────────────────────────────────
 
   Widget _buildShopServicesSection() {
     return Padding(
@@ -1361,7 +1698,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: const [
               Text(
-                'Services Offered by Workshop',
+                'Services & Rate Card',
                 style: TextStyle(
                   fontFamily: 'SFPro',
                   fontSize: 17.5,
@@ -1371,7 +1708,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                 ),
               ),
               Text(
-                'Standard Rates',
+                'Transparent Rates',
                 style: TextStyle(
                   fontFamily: 'SFPro',
                   fontSize: 12,
@@ -1389,13 +1726,6 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             child: Column(
               children: List.generate(_shopServices.length, (idx) {
@@ -1496,105 +1826,73 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     );
   }
 
-  // ── 6. About Shop & Verification Credentials ───────────────────────────────
+  // ── 9. Google-Style Amenities & Highlights ─────────────────────────────────
 
-  Widget _buildAboutAndCredentialsSection() {
+  Widget _buildAmenitiesSection() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F7FF),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE0E7FF), width: 1.2),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
-            children: [
-              Icon(Icons.storefront_rounded, size: 20, color: _kBrandBlue),
+          Row(
+            children: const [
+              Icon(Icons.check_circle_outline_rounded, size: 18, color: _kBrandBlue),
               SizedBox(width: 8),
               Text(
-                'About the Workshop',
+                'Highlights & Offerings',
                 style: TextStyle(
                   fontFamily: 'SFPro',
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF1E293B),
+                  color: _kTextDark,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          const Text(
-            'Founded in 2016, Voltaic Electricals operates as a central hub with 6 full-time certified technicians. We maintain dedicated workshop testing racks, calibration multimeters, and carry certified copper conduit and MCBs for immediate repair on-site.',
-            style: TextStyle(
-              fontFamily: 'SFPro',
-              fontSize: 12,
-              height: 1.35,
-              color: _kTextMuted,
-            ),
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // 3 Trust Badges
-          Row(
-            children: [
-              Expanded(
-                child: _buildTrustBadge(
-                  Icons.local_police_outlined,
-                  '100% Police\nVerified Staff',
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _amenities.map((item) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFF1F5F9)),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildTrustBadge(
-                  Icons.shield_outlined,
-                  '30-Day Direct\nShop Warranty',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.check_rounded, size: 13, color: Color(0xFF059669)),
+                    const SizedBox(width: 5),
+                    Text(
+                      item,
+                      style: const TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: _kTextDark,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildTrustBadge(
-                  Icons.receipt_long_outlined,
-                  'GST Invoice\n& Transparent',
-                ),
-              ),
-            ],
+              );
+            }).toList(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildTrustBadge(IconData icon, String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 22, color: _kBrandBlue),
-          const SizedBox(height: 6),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'SFPro',
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: _kTextDark,
-              height: 1.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── 7. Customer Reviews ────────────────────────────────────────────────────
+  // ── 10. Google Customer Reviews & Rating Breakdown ─────────────────────────
 
   Widget _buildReviewsSection() {
     final reviews = [
@@ -1603,14 +1901,21 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
         'rating': 5.0,
         'date': '3 days ago',
         'text':
-            'Rajesh Kumar from Voltaic was at our house in 25 mins. Solved an old MCB tripping issue without unnecessary wall chipping. Fantastic shop service!',
+            'Rajesh Kumar from Voltaic was at our house in 25 mins. Solved an old MCB tripping issue without unnecessary wall chipping. Outstanding shop with polite electricians!',
       },
       {
         'author': 'Sneha Patel',
         'rating': 5.0,
         'date': '1 week ago',
         'text':
-            'Rahul repaired our inverter backup setup. Very neat work, clear bill, and genuine spare parts provided.',
+            'Rahul repaired our inverter backup setup. Very neat work, clear bill, and genuine Polycab parts provided directly from their shop.',
+      },
+      {
+        'author': 'Manish K. Vora',
+        'rating': 5.0,
+        'date': '2 weeks ago',
+        'text':
+            'Great workshop on Ring Road. They have multiple electricians so you never have to wait hours for emergency short circuits.',
       },
     ];
 
@@ -1623,7 +1928,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: const [
               Text(
-                'Customer Reviews for Workshop',
+                'Customer Reviews',
                 style: TextStyle(
                   fontFamily: 'SFPro',
                   fontSize: 17.5,
@@ -1633,7 +1938,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                 ),
               ),
               Text(
-                '★ 4.9 Rating',
+                '482 Total',
                 style: TextStyle(
                   fontFamily: 'SFPro',
                   fontSize: 12,
@@ -1644,6 +1949,60 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
             ],
           ),
           const SizedBox(height: 10),
+
+          // Google Review Breakdown Bars
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
+            ),
+            child: Row(
+              children: [
+                Column(
+                  children: const [
+                    Text(
+                      '4.9',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 28,
+                        fontWeight: FontWeight.w900,
+                        color: _kTextDark,
+                      ),
+                    ),
+                    Text(
+                      '★★★★★',
+                      style: TextStyle(fontSize: 13, color: Color(0xFFF59E0B)),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      '482 ratings',
+                      style: TextStyle(
+                        fontFamily: 'SFPro',
+                        fontSize: 10.5,
+                        color: _kTextMuted,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    children: [
+                      _buildRatingBar('5', 0.88),
+                      _buildRatingBar('4', 0.10),
+                      _buildRatingBar('3', 0.02),
+                      _buildRatingBar('2', 0.00),
+                      _buildRatingBar('1', 0.00),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 12),
 
           ...reviews.map((r) {
             return Container(
@@ -1660,14 +2019,52 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        r['author'] as String,
-                        style: const TextStyle(
-                          fontFamily: 'SFPro',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: _kTextDark,
-                        ),
+                      Row(
+                        children: [
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: const BoxDecoration(
+                              color: _kBadgeBg,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Text(
+                                (r['author'] as String)[0],
+                                style: const TextStyle(
+                                  fontFamily: 'SFPro',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: _kBrandBlue,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                r['author'] as String,
+                                style: const TextStyle(
+                                  fontFamily: 'SFPro',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: _kTextDark,
+                                ),
+                              ),
+                              Row(
+                                children: List.generate(5, (i) {
+                                  return const Icon(
+                                    Icons.star_rounded,
+                                    size: 12,
+                                    color: Color(0xFFF59E0B),
+                                  );
+                                }),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                       Text(
                         r['date'] as String,
@@ -1679,24 +2076,14 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: List.generate(5, (i) {
-                      return const Icon(
-                        Icons.star_rounded,
-                        size: 14,
-                        color: Color(0xFFF59E0B),
-                      );
-                    }),
-                  ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     r['text'] as String,
                     style: const TextStyle(
                       fontFamily: 'SFPro',
                       fontSize: 12,
                       color: Color(0xFF4B5563),
-                      height: 1.3,
+                      height: 1.35,
                     ),
                   ),
                 ],
@@ -1708,7 +2095,38 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     );
   }
 
-  // ── 8. Sticky Bottom Bar ───────────────────────────────────────────────────
+  Widget _buildRatingBar(String star, double fraction) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1.5),
+      child: Row(
+        children: [
+          Text(
+            star,
+            style: const TextStyle(
+              fontFamily: 'SFPro',
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: _kTextMuted,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: fraction,
+                minHeight: 5,
+                backgroundColor: const Color(0xFFF1F5F9),
+                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 11. Sticky Bottom Booking Bar ──────────────────────────────────────────
 
   Widget _buildStickyBottomBar() {
     return Container(
@@ -1791,6 +2209,18 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
 }
 
 // ── Models ───────────────────────────────────────────────────────────────────
+
+class _ShopPhotoItem {
+  final String url;
+  final String title;
+  final String category;
+
+  const _ShopPhotoItem({
+    required this.url,
+    required this.title,
+    required this.category,
+  });
+}
 
 class _ShopTechnician {
   final String id;

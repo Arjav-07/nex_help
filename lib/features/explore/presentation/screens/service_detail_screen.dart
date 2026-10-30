@@ -1225,48 +1225,60 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     );
   }
 
-  // ── 6. Popular Electricians Near Me Section ────────────────────────────────
+  // ── 6. Nearby Certified Shops & Electricians Section ──────────────────────
 
   Widget _buildPopularElectriciansSection() {
     final List<_TechnicianProvider> providers = [
       const _TechnicianProvider(
         name: 'Rajesh Kumar',
-        company: 'Voltaic Electricals',
-        specialty: 'Wiring Specialist, Switch & Socket Repair',
+        company: 'Voltaic Electricals & Engineering Hub',
+        specialty: 'Lead Diagnostics & Rewiring Specialist',
         rating: 4.9,
-        reviews: 184,
-        location: 'Udhna • 1.8 km',
+        reviews: 482,
+        location: 'Ring Road • 1.8 km (6 min drive)',
         phone: '+91 98250 14820',
         isAvailable: true,
         statusText: 'Available Now',
         avatarUrl:
             'https://images.unsplash.com/photo-1544717305-2782549b5136?w=300&auto=format&fit=crop',
+        shopCoverUrl:
+            'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&auto=format&fit=crop',
+        fullAddress: 'Shop 12–14, Shivalik Complex, Ring Road, Surat',
+        staffCount: 6,
       ),
       const _TechnicianProvider(
         name: 'R. Sharma',
-        company: 'Senior Electrical Specialist',
-        specialty: 'Complete House Rewiring & High Voltage DB',
+        company: 'Apex Power Solutions & Electrical Store',
+        specialty: 'High Voltage DB & House Rewiring Master',
         rating: 4.8,
-        reviews: 240,
-        location: 'Ring Road • 2.4 km',
+        reviews: 310,
+        location: 'Udhna Main Rd • 2.4 km (8 min drive)',
         phone: '+91 98982 33411',
         isAvailable: true,
         statusText: 'Available Now',
         avatarUrl:
             'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop',
+        shopCoverUrl:
+            'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=800&auto=format&fit=crop',
+        fullAddress: 'Plot 45, Udhna Main Road, Near GIDC, Surat',
+        staffCount: 5,
       ),
       const _TechnicianProvider(
         name: 'Rahul K.',
-        company: 'Volt Electrical Solutions',
-        specialty: 'Concealed Wiring, Inverter & Appliance Wiring',
+        company: 'VoltCraft Electronics & Service Center',
+        specialty: 'Inverter Backup, Fans & Short Circuit Emergency',
         rating: 4.7,
-        reviews: 112,
-        location: 'Majura Gate • 3.1 km',
+        reviews: 215,
+        location: 'Majura Gate • 3.1 km (11 min drive)',
         phone: '+91 97241 88523',
         isAvailable: false,
-        statusText: 'Busy (in 1 hr)',
+        statusText: 'Busy (in 45m)',
         avatarUrl:
             'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&auto=format&fit=crop',
+        shopCoverUrl:
+            'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&auto=format&fit=crop',
+        fullAddress: 'Shop 4, Ground Floor, Majura Gate Circle, Surat',
+        staffCount: 4,
       ),
     ];
 
@@ -1285,7 +1297,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
                     Text(
-                      'Popular Electricians Near Me',
+                      'Nearby Shops & Electricians',
                       style: TextStyle(
                         fontFamily: 'SFPro',
                         fontSize: 18,
@@ -1296,7 +1308,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     ),
                     SizedBox(height: 3),
                     Text(
-                      'Find trusted electricians around your location.',
+                      'Physical workshops and specialists near your location.',
                       style: TextStyle(
                         fontFamily: 'SFPro',
                         fontSize: 12,
@@ -1317,10 +1329,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Text(
-                  '3 Active',
+                  '3 Nearby Hubs',
                   style: TextStyle(
                     fontFamily: 'SFPro',
-                    fontSize: 12,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: _kBrandBlue,
                   ),
@@ -1330,7 +1342,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Provider Cards
+          // Provider & Shop Cards
           ...providers.map((p) => _buildProviderCard(p)),
         ],
       ),
@@ -1339,16 +1351,15 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
   Widget _buildProviderCard(_TechnicianProvider p) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: _kBorderLight, width: 1),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
+            blurRadius: 12,
             offset: const Offset(0, 3),
           ),
         ],
@@ -1356,341 +1367,436 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top Row: Avatar with status dot, Info, and Status Pill
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Avatar with Online Dot
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
+          // ── Top Shop Storefront Thumbnail & Badges ─────────────────────────
+          GestureDetector(
+            onTap: () => context.push(
+              '${Routes.shopProfile}?id=voltaic_electricals&name=${Uri.encodeComponent(p.company)}',
+            ),
+            child: Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(21)),
+                  child: AspectRatio(
+                    aspectRatio: 2.5,
                     child: Image.network(
-                      p.avatarUrl,
-                      width: 58,
-                      height: 58,
+                      p.shopCoverUrl,
+                      width: double.infinity,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
-                        width: 58,
-                        height: 58,
-                        color: const Color(0xFFEFF6FF),
-                        child: const Icon(Icons.person, color: _kBrandBlue),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      width: 14,
-                      height: 14,
-                      decoration: BoxDecoration(
-                        color: p.isAvailable
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFF6366F1),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 12),
-
-              // Provider Information
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            p.name,
-                            style: const TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: _kTextDark,
-                            ),
-                          ),
+                        color: _kBadgeBg,
+                        child: const Center(
+                          child: Icon(Icons.storefront_rounded, size: 36, color: _kBrandBlue),
                         ),
-                        // Status Badge
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: p.isAvailable
-                                ? const Color(0xFFECFDF5)
-                                : const Color(0xFFF3E8FF),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  color: p.isAvailable
-                                      ? const Color(0xFF047857)
-                                      : const Color(0xFF6B21A8),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                p.statusText,
-                                style: TextStyle(
-                                  fontFamily: 'SFPro',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: p.isAvailable
-                                      ? const Color(0xFF047857)
-                                      : const Color(0xFF6B21A8),
-                                ),
-                              ),
-                            ],
+                      ),
+                    ),
+                  ),
+                ),
+                // Gradient overlay
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(21)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: const [0.0, 0.4, 1.0],
+                        colors: [
+                          Colors.black.withOpacity(0.2),
+                          Colors.transparent,
+                          Colors.black.withOpacity(0.65),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                // Top-Left Verified Shop & Staff Count Pill
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.95),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.storefront_rounded, size: 12, color: _kBrandBlue),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Shop Hub • ${p.staffCount} Staff',
+                          style: const TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: _kBrandBlue,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 2),
-                    GestureDetector(
-                      onTap: () => context.push(
-                        '${Routes.shopProfile}?id=voltaic_electricals&name=${Uri.encodeComponent(p.company)}',
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            p.company,
-                            style: const TextStyle(
-                              fontFamily: 'SFPro',
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: _kBrandBlue,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            size: 9.5,
-                            color: _kBrandBlue,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      p.specialty,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
-                        color: _kTextMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          // Rating & Distance Row
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3.5,
-                ),
-                decoration: BoxDecoration(
-                  color: _kBadgeBg,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.star_rounded,
-                      size: 14,
-                      color: _kBrandBlue,
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      '${p.rating} (${p.reviews} reviews)',
-                      style: const TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: _kBrandBlue,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3.5,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.near_me_outlined,
-                      size: 13,
-                      color: _kBrandBlue,
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      p.location,
-                      style: const TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF4B5563),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          // Phone Pill
-          GestureDetector(
-            onTap: () => _showCallSheet(p),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 4,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF9FAFB),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFF3F4F6)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.call_outlined,
-                    size: 13,
-                    color: _kTextMuted,
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    p.phone,
-                    style: const TextStyle(
-                      fontFamily: 'SFPro',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF4B5563),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Action Buttons: View Profile, Call Icon Button, Request Service
-          Row(
-            children: [
-              // View Profile Button (Opens full Shop Profile with all staff)
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => context.push(
-                    '${Routes.shopProfile}?id=voltaic_electricals&name=${Uri.encodeComponent(p.company)}',
-                  ),
-                  behavior: HitTestBehavior.opaque,
+                ),
+                // Top-Right Open Now Pill
+                Positioned(
+                  top: 10,
+                  right: 10,
                   child: Container(
-                    height: 38,
-                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _kBorderLight, width: 1),
+                      color: const Color(0xFF059669),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Text(
-                      'View Profile',
+                      'Open Now',
                       style: TextStyle(
                         fontFamily: 'SFPro',
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: _kTextDark,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              // Phone Call Icon Button
-              GestureDetector(
-                onTap: () => _showCallSheet(p),
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  width: 42,
-                  height: 38,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: _kBadgeBg,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.phone_rounded,
-                    color: _kBrandBlue,
-                    size: 17,
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              // Request Service Button
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => _bookService(p.name),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: _kBrandBlue,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Text(
-                      'Request Service',
-                      style: TextStyle(
-                        fontFamily: 'SFPro',
-                        fontSize: 12.5,
+                        fontSize: 10,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+                // Bottom Overlay: Shop Name
+                Positioned(
+                  bottom: 8,
+                  left: 12,
+                  right: 12,
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          p.company,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            shadows: [
+                              Shadow(color: Colors.black87, blurRadius: 4),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 11,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // ── Lead Provider Info & Physical Address ──────────────────────────
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Avatar with Online indicator
+                    Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.network(
+                            p.avatarUrl,
+                            width: 50,
+                            height: 50,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              width: 50,
+                              height: 50,
+                              color: const Color(0xFFEFF6FF),
+                              child: const Icon(Icons.person, color: _kBrandBlue),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            width: 13,
+                            height: 13,
+                            decoration: BoxDecoration(
+                              color: p.isAvailable
+                                  ? const Color(0xFF10B981)
+                                  : const Color(0xFF6366F1),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 12),
+
+                    // Lead Tech Details
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '${p.name} (Lead Specialist)',
+                                  style: const TextStyle(
+                                    fontFamily: 'SFPro',
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: _kTextDark,
+                                  ),
+                                ),
+                              ),
+                              // Available Badge
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: p.isAvailable
+                                      ? const Color(0xFFECFDF5)
+                                      : const Color(0xFFF3E8FF),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 5,
+                                      height: 5,
+                                      decoration: BoxDecoration(
+                                        color: p.isAvailable
+                                            ? const Color(0xFF047857)
+                                            : const Color(0xFF6B21A8),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 3.5),
+                                    Text(
+                                      p.statusText,
+                                      style: TextStyle(
+                                        fontFamily: 'SFPro',
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: p.isAvailable
+                                            ? const Color(0xFF047857)
+                                            : const Color(0xFF6B21A8),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            p.specialty,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              color: _kTextMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                // Physical Street Address & Distance
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFF1F5F9)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.location_on_outlined, size: 14, color: _kBrandBlue),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          p.fullAddress,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'SFPro',
+                            fontSize: 11,
+                            color: _kTextDark,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Google Rating & Distance Row
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: _kBadgeBg,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star_rounded, size: 14, color: Color(0xFFF59E0B)),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${p.rating} (${p.reviews} reviews)',
+                            style: const TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: _kBrandBlue,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3F4F6),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.near_me_outlined, size: 13, color: _kBrandBlue),
+                          const SizedBox(width: 3),
+                          Text(
+                            p.location,
+                            style: const TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF4B5563),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                // Action Buttons: View Shop (Carousel & Details), Call Desk, Request Service
+                Row(
+                  children: [
+                    // View Shop Profile Button
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => context.push(
+                          '${Routes.shopProfile}?id=voltaic_electricals&name=${Uri.encodeComponent(p.company)}',
+                        ),
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: _kBorderLight, width: 1),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: const [
+                              Icon(Icons.storefront_outlined, size: 14, color: _kTextDark),
+                              SizedBox(width: 5),
+                              Text(
+                                'View Shop',
+                                style: TextStyle(
+                                  fontFamily: 'SFPro',
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: _kTextDark,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    // Call Icon Button
+                    GestureDetector(
+                      onTap: () => _showCallSheet(p),
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        width: 42,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _kBadgeBg,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.phone_rounded,
+                          color: _kBrandBlue,
+                          size: 17,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    // Request Service Button
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => _bookService(p.name),
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: _kBrandBlue,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Text(
+                            'Request Service',
+                            style: TextStyle(
+                              fontFamily: 'SFPro',
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1721,6 +1827,9 @@ class _TechnicianProvider {
   final bool isAvailable;
   final String statusText;
   final String avatarUrl;
+  final String shopCoverUrl;
+  final String fullAddress;
+  final int staffCount;
 
   const _TechnicianProvider({
     required this.name,
@@ -1733,5 +1842,9 @@ class _TechnicianProvider {
     required this.isAvailable,
     required this.statusText,
     required this.avatarUrl,
+    required this.shopCoverUrl,
+    required this.fullAddress,
+    this.staffCount = 6,
   });
 }
+
